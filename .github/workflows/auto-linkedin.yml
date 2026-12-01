@@ -1,8 +1,8 @@
-name: Daily Durian Workspaces LinkedIn Posts
+name: Hourly Durian Workspaces LinkedIn Posts
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Generate Daily AEO/GEO LinkedIn Posts
+      - name: Generate Hourly AEO/GEO LinkedIn Posts with Web Research
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-linkedin.js
@@ -30,4 +30,4 @@ jobs:
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
           git add data/posts.json
-          git diff --staged --quiet || (git commit -m "chore(content): publish daily LinkedIn posts" && git push)
+          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts $(date -u +'%Y-%m-%d %H:%M UTC')" && git push)
