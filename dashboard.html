@@ -17,8 +17,7 @@
     :root {
       --white: #ffffff;
       --paper: #f5f6fa;
-      --creative-grey: #eef0f5;
-      --creative-surface: #f8f9fc;
+      --creative-grey: #eceef4;
       --ink: #11131a;
       --navy: #131742;
       --gold: #c89d28;
@@ -223,8 +222,25 @@
       padding: 15px 16px;
       background: #fafbfe;
       border: 1px solid #eceef6;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
+    .source-bar {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .source-bar a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    .source-bar a:hover { color: var(--crimson); }
     .hashtags {
       font-size: 0.78rem;
       font-weight: 700;
@@ -261,11 +277,31 @@
     }
     .copy-btn.creative-btn:hover { background: var(--crimson); }
 
-    /* 1:1 Agency Creative Studio Modal */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--white);
+      border: 1px solid var(--line);
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .empty-state h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .empty-state p {
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Social Creative Studio Modal */
     .studio-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 19, 26, 0.72);
+      background: rgba(17, 19, 26, 0.74);
       display: none;
       align-items: center;
       justify-content: center;
@@ -277,11 +313,11 @@
     .studio-modal {
       background: var(--white);
       border: 1px solid var(--line);
-      max-width: 980px;
+      max-width: 1020px;
       width: 100%;
       padding: 24px;
       display: grid;
-      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -289,74 +325,75 @@
       aspect-ratio: 1 / 1;
       width: 100%;
       background: var(--creative-grey);
-      border: 1px solid #d4d9e6;
-      padding: 32px;
+      border: 1px solid #cfd5e3;
+      padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
       overflow: hidden;
     }
-    .creative-1x1-preview::before {
-      content: "";
+    .creative-top-accent {
       position: absolute;
-      inset: 0;
-      background-image: linear-gradient(to right, rgba(19, 23, 66, 0.04) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(19, 23, 66, 0.04) 1px, transparent 1px);
-      background-size: 28px 28px;
-      pointer-events: none;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: var(--crimson);
     }
-    .creative-inner {
-      position: relative;
-      z-index: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .creative-top-tag {
+    .creative-visual-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      background: var(--navy);
+      color: var(--white);
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--crimson);
-      background: var(--white);
-      border: 1px solid #d9deeb;
-      padding: 6px 10px;
+      padding: 6px 12px;
       width: fit-content;
+    }
+    .creative-visual-badge span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
     }
     .creative-heading {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 900;
-      line-height: 1.24;
+      line-height: 1.22;
       color: var(--navy);
       margin: 14px 0 12px;
+    }
+    .creative-subtext-card {
+      background: var(--white);
+      border: 1px solid #d6dbe8;
+      border-left: 5px solid var(--crimson);
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(19, 23, 66, 0.05);
     }
     .creative-subtext {
       font-family: 'Rubik', sans-serif;
       font-size: 0.84rem;
       font-weight: 400;
-      line-height: 1.56;
-      color: #2b3142;
-      background: rgba(255, 255, 255, 0.78);
-      border-left: 3px solid var(--crimson);
-      padding: 12px 14px;
+      line-height: 1.55;
+      color: #242938;
     }
     .creative-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-top: 12px;
-      border-top: 1px solid rgba(19, 23, 66, 0.14);
+      border-top: 1px solid rgba(19, 23, 66, 0.16);
       font-family: 'Montserrat', sans-serif;
       font-size: 0.64rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--navy);
     }
@@ -375,14 +412,14 @@
     }
     .studio-header h3 {
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--navy);
     }
     .close-btn {
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--muted);
       padding: 4px 8px;
@@ -397,7 +434,7 @@
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .studio-input, .studio-textarea {
+    .studio-input, .studio-textarea, .studio-select {
       width: 100%;
       border: 1px solid var(--line);
       background: var(--paper);
@@ -405,9 +442,13 @@
       font-size: 0.84rem;
       color: var(--ink);
     }
-    .studio-input { font-family: 'Montserrat', sans-serif; font-weight: 700; }
-    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 125px; resize: vertical; line-height: 1.5; }
-    .studio-input:focus, .studio-textarea:focus { outline: none; border-color: var(--navy); background: var(--white); }
+    .studio-input, .studio-select { font-family: 'Montserrat', sans-serif; font-weight: 700; }
+    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 115px; resize: vertical; line-height: 1.5; }
+    .studio-input:focus, .studio-textarea:focus, .studio-select:focus {
+      outline: none;
+      border-color: var(--navy);
+      background: var(--white);
+    }
     .studio-actions {
       display: flex;
       flex-wrap: wrap;
@@ -434,7 +475,7 @@
     <div class="masthead-inner">
       <div>
         <div class="brand-title">Durian Workspaces</div>
-        <div class="brand-sub">Hourly Researched LinkedIn Copy &amp; 1:1 Creative Studio</div>
+        <div class="brand-sub">Hourly Researched LinkedIn Copy &amp; 1:1 Social Creative Studio</div>
       </div>
       <input type="search" id="searchInput" class="search-box" placeholder="Search headings, copy, or hashtags..." />
     </div>
@@ -459,27 +500,36 @@
     <div class="posts-grid" id="postsGrid"></div>
   </main>
 
-  <!-- 1:1 Agency Creative Studio Modal -->
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
       <div class="creative-1x1-preview" id="livePreview">
-        <div class="creative-inner">
-          <div>
-            <div class="creative-top-tag" id="previewPillar">CERTIFICATIONS</div>
-            <div class="creative-heading" id="previewHeading">Headline in Montserrat</div>
-            <div class="creative-subtext" id="previewSubtext">Clean subtext rendered in Rubik for LinkedIn 1:1 posts.</div>
+        <div class="creative-top-accent"></div>
+        <div>
+          <div class="creative-visual-badge"><span class="dot"></span><span id="previewPillar">CERTIFICATIONS</span></div>
+          <div class="creative-heading" id="previewHeading">Headline in Montserrat</div>
+          <div class="creative-subtext-card">
+            <div class="creative-subtext" id="previewSubtext">Subtext in Rubik for LinkedIn 1:1 social creative.</div>
           </div>
-          <div class="creative-footer">
-            <span>DURIAN WORKSPACES</span>
-            <span>1080 &times; 1080 &bull; LINKEDIN</span>
-          </div>
+        </div>
+        <div class="creative-footer">
+          <span>DURIAN WORKSPACES</span>
+          <span id="previewTagline">INSIGHT BRIEF</span>
         </div>
       </div>
 
       <div class="studio-controls">
         <div class="studio-header">
-          <h3 id="studioTitle">1:1 LinkedIn Creative Studio</h3>
+          <h3 id="studioTitle">1:1 Social Media Creative Studio</h3>
           <button type="button" class="close-btn" id="closeStudioBtn" aria-label="Close Studio">&times;</button>
+        </div>
+
+        <div>
+          <label class="field-label" for="studioStyleSelect">Social Creative Layout Style</label>
+          <select id="studioStyleSelect" class="studio-select">
+            <option value="editorial">Editorial Light-Grey Card</option>
+            <option value="accent-band">Left Accent Column Graphic</option>
+            <option value="minimal-frame">Framed Architectural Card</option>
+          </select>
         </div>
 
         <div>
@@ -489,12 +539,12 @@
 
         <div>
           <label class="field-label" for="studioSubtextInput">Subtext / Key Takeaway (Rubik)</label>
-          <textarea id="studioSubtextInput" class="studio-textarea" maxlength="360"></textarea>
+          <textarea id="studioSubtextInput" class="studio-textarea" maxlength="320"></textarea>
         </div>
 
         <div class="studio-actions">
-          <button type="button" class="copy-btn creative-btn" id="downloadPngBtn">Download 1:1 PNG (1080&times;1080)</button>
-          <button type="button" class="copy-btn secondary" id="resetSubtextBtn">Auto-Summarize Subtext</button>
+          <button type="button" class="copy-btn creative-btn" id="downloadPngBtn">Download 1:1 Social PNG (1080&times;1080)</button>
+          <button type="button" class="copy-btn secondary" id="resetSubtextBtn">Auto-Extract Subtext</button>
         </div>
       </div>
     </div>
@@ -535,13 +585,14 @@
         .join(" ");
     }
 
-    function extractConciseSubtext(bodyText = "") {
-      const clean = String(bodyText)
+    function extractConciseSubtext(post) {
+      if (post.creativeSubtext) return String(post.creativeSubtext).slice(0, 260);
+      const clean = String(post.body || "")
         .replace(/^[-•*]\s*/gm, "")
         .replace(/\n+/g, " ")
         .trim();
       const sentences = clean.match(/[^.!?]+[.!?]+/g) || [clean];
-      return sentences.slice(0, 2).join(" ").trim().slice(0, 280);
+      return sentences.slice(0, 2).join(" ").trim().slice(0, 260);
     }
 
     function escapeHtml(str = "") {
@@ -550,6 +601,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function safeUrl(url = "") {
+      return /^https?:\/\//i.test(url) ? url : "https://www.steelcase.com/asia-en/insights-research/";
     }
 
     async function loadPosts() {
@@ -567,15 +622,18 @@
     function syncPreviewFromInputs() {
       const heading = document.getElementById("studioHeadingInput").value.trim();
       const subtext = document.getElementById("studioSubtextInput").value.trim();
+      const style = document.getElementById("studioStyleSelect").value;
       document.getElementById("previewPillar").textContent = (activeCreativePost?.pillar || "DURIAN WORKSPACES").toUpperCase();
       document.getElementById("previewHeading").textContent = heading || "Workspace Insights";
       document.getElementById("previewSubtext").textContent = subtext || "";
+      document.getElementById("previewTagline").textContent =
+        style === "accent-band" ? "FIELD PERSPECTIVE" : style === "minimal-frame" ? "SPECIFICATION BRIEF" : "INSIGHT BRIEF";
     }
 
     function openCreativeStudio(post) {
       activeCreativePost = post;
       document.getElementById("studioHeadingInput").value = post.heading || "";
-      document.getElementById("studioSubtextInput").value = extractConciseSubtext(post.body || "");
+      document.getElementById("studioSubtextInput").value = extractConciseSubtext(post);
       syncPreviewFromInputs();
       document.getElementById("studioModal").classList.add("open");
     }
@@ -618,79 +676,87 @@
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext("2d");
+      const style = document.getElementById("studioStyleSelect").value;
 
-      // Light grey agency canvas
-      ctx.fillStyle = "#eef0f5";
+      // Light grey social graphic background
+      ctx.fillStyle = "#eceef4";
       ctx.fillRect(0, 0, size, size);
 
-      // Subtle architectural grid
-      ctx.strokeStyle = "rgba(19, 23, 66, 0.05)";
-      ctx.lineWidth = 1;
-      for (let g = 0; g <= size; g += 72) {
-        ctx.beginPath();
-        ctx.moveTo(g, 0);
-        ctx.lineTo(g, size);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, g);
-        ctx.lineTo(size, g);
-        ctx.stroke();
+      // Subtle geometric graphic accents
+      if (style === "accent-band") {
+        ctx.fillStyle = "#131742";
+        ctx.fillRect(0, 0, 28, size);
+        ctx.fillStyle = "#c8102e";
+        ctx.fillRect(28, 0, 10, size);
+      } else if (style === "minimal-frame") {
+        ctx.strokeStyle = "rgba(19, 23, 66, 0.16)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(44, 44, size - 88, size - 88);
+        ctx.fillStyle = "#c8102e";
+        ctx.fillRect(0, 0, size, 12);
+      } else {
+        ctx.fillStyle = "#c8102e";
+        ctx.fillRect(0, 0, size, 12);
+        ctx.fillStyle = "rgba(19, 23, 66, 0.04)";
+        ctx.fillRect(680, 0, 400, size);
       }
 
-      // Top brand accent strip
-      ctx.fillStyle = "#c8102e";
-      ctx.fillRect(0, 0, size, 12);
+      const leftX = style === "accent-band" ? 104 : 84;
+      const contentWidth = size - leftX - 84;
 
-      // Pillar badge
+      // Dark navy pillar pill
       const pillarLabel = (activeCreativePost.pillar || "DURIAN WORKSPACES").toUpperCase();
       ctx.font = "800 22px 'Montserrat', sans-serif";
-      const badgeTextWidth = ctx.measureText(pillarLabel).width;
+      const badgeW = ctx.measureText(pillarLabel).width + 54;
+      ctx.fillStyle = "#131742";
+      ctx.fillRect(leftX, 86, badgeW, 46);
+      ctx.fillStyle = "#c89d28";
+      ctx.beginPath();
+      ctx.arc(leftX + 20, 109, 6, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(84, 88, badgeTextWidth + 44, 48);
-      ctx.strokeStyle = "#d4d9e6";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(84, 88, badgeTextWidth + 44, 48);
-      ctx.fillStyle = "#c8102e";
       ctx.textBaseline = "middle";
-      ctx.fillText(pillarLabel, 106, 112);
+      ctx.fillText(pillarLabel, leftX + 36, 109);
 
-      // Heading in Montserrat
+      // Headline in Montserrat
       const headingText = document.getElementById("studioHeadingInput").value.trim();
       ctx.fillStyle = "#131742";
-      ctx.font = "800 54px 'Montserrat', sans-serif";
+      ctx.font = "900 54px 'Montserrat', sans-serif";
       ctx.textBaseline = "top";
-      const afterHeadingY = wrapCanvasText(ctx, headingText, 84, 184, size - 168, 68, 4);
+      const afterHeadingY = wrapCanvasText(ctx, headingText, leftX, 174, contentWidth, 68, 4);
 
-      // Subtext box in Rubik on light surface
+      // Subtext card in Rubik on white surface
       const subtext = document.getElementById("studioSubtextInput").value.trim();
-      const boxTop = Math.max(afterHeadingY + 34, 470);
-      const boxHeight = 360;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-      ctx.fillRect(84, boxTop, size - 168, boxHeight);
+      const boxTop = Math.max(afterHeadingY + 34, 465);
+      const boxHeight = 365;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(leftX, boxTop, contentWidth, boxHeight);
+      ctx.strokeStyle = "#d6dbe8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(leftX, boxTop, contentWidth, boxHeight);
       ctx.fillStyle = "#c8102e";
-      ctx.fillRect(84, boxTop, 10, boxHeight);
+      ctx.fillRect(leftX, boxTop, 12, boxHeight);
 
-      ctx.fillStyle = "#232838";
+      ctx.fillStyle = "#242938";
       ctx.font = "400 32px 'Rubik', sans-serif";
-      wrapCanvasText(ctx, subtext, 124, boxTop + 34, size - 236, 48, 6);
+      wrapCanvasText(ctx, subtext, leftX + 38, boxTop + 34, contentWidth - 72, 48, 6);
 
-      // Footer bar
+      // Footer
       ctx.strokeStyle = "rgba(19, 23, 66, 0.16)";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(84, 962);
-      ctx.lineTo(size - 84, 962);
+      ctx.moveTo(leftX, 958);
+      ctx.lineTo(size - 84, 958);
       ctx.stroke();
 
       ctx.fillStyle = "#131742";
       ctx.font = "800 22px 'Montserrat', sans-serif";
       ctx.textBaseline = "alphabetic";
-      ctx.fillText("DURIAN WORKSPACES", 84, 1004);
+      ctx.fillText("DURIAN WORKSPACES", leftX, 1002);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#585d70";
-      ctx.fillText("LINKEDIN 1:1 CREATIVE", size - 84, 1004);
+      ctx.fillText("LINKEDIN 1:1 SOCIAL GRAPHIC", size - 84, 1002);
       ctx.textAlign = "left";
 
       const link = document.createElement("a");
@@ -721,24 +787,42 @@
         `${filtered.length} ${filtered.length === 1 ? "Post" : "Posts"} Ready`;
 
       const grid = document.getElementById("postsGrid");
-      grid.innerHTML = filtered.map((post, idx) => `
-        <article class="post-card" data-pillar="${escapeHtml(post.pillar)}">
-          <div>
-            <div class="meta-row">
-              <span class="pillar-pill">${escapeHtml(post.pillar)}</span>
-              <span class="stamp-tag">${escapeHtml(formatStamp(post))}</span>
+
+      if (filtered.length === 0 && currentPillar === "Product Spotlight") {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>Product Spotlight Is Waiting for Your Product Data</h3>
+            <p>No product list or catalogue has been added yet. Share your Durian Workspaces product data to unlock Product Spotlight posts.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((post, idx) => {
+        const src = safeUrl(post.sourceUrl);
+        return `
+          <article class="post-card" data-pillar="${escapeHtml(post.pillar)}">
+            <div>
+              <div class="meta-row">
+                <span class="pillar-pill">${escapeHtml(post.pillar)}</span>
+                <span class="stamp-tag">${escapeHtml(formatStamp(post))}</span>
+              </div>
+              <h3>${escapeHtml(post.heading)}</h3>
+              <div class="body-copy">${escapeHtml(post.body)}</div>
+              <div class="source-bar">
+                <span>Source:</span>
+                <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src)}</a>
+              </div>
+              <div class="hashtags">${escapeHtml(normalizeTags(post.hashtags))}</div>
             </div>
-            <h3>${escapeHtml(post.heading)}</h3>
-            <div class="body-copy">${escapeHtml(post.body)}</div>
-            <div class="hashtags">${escapeHtml(normalizeTags(post.hashtags))}</div>
-          </div>
-          <div class="card-actions">
-            <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full Post</button>
-            <button type="button" class="copy-btn secondary" data-idx="${idx}" data-mode="body">Copy Body</button>
-            <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">1:1 Creative</button>
-          </div>
-        </article>
-      `).join("");
+            <div class="card-actions">
+              <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full Post</button>
+              <button type="button" class="copy-btn secondary" data-idx="${idx}" data-mode="body">Copy Body</button>
+              <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">1:1 Creative</button>
+            </div>
+          </article>
+        `;
+      }).join("");
 
       grid.querySelectorAll(".copy-btn[data-mode]").forEach(btn => {
         btn.addEventListener("click", async () => {
@@ -777,9 +861,10 @@
     });
     document.getElementById("studioHeadingInput").addEventListener("input", syncPreviewFromInputs);
     document.getElementById("studioSubtextInput").addEventListener("input", syncPreviewFromInputs);
+    document.getElementById("studioStyleSelect").addEventListener("change", syncPreviewFromInputs);
     document.getElementById("resetSubtextBtn").addEventListener("click", () => {
       if (!activeCreativePost) return;
-      document.getElementById("studioSubtextInput").value = extractConciseSubtext(activeCreativePost.body || "");
+      document.getElementById("studioSubtextInput").value = extractConciseSubtext(activeCreativePost);
       syncPreviewFromInputs();
     });
     document.getElementById("downloadPngBtn").addEventListener("click", download1x1Png);
