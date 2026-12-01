@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require("path");
 
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
@@ -14,30 +15,52 @@ const FROZEN_PILLARS = [
 ];
 
 const PILLAR_RESEARCH_QUERIES = {
-  "Product Spotlight": "Search Steelcase Asia-Pacific insights, AFC India commercial workspace trends, and Indian enterprise office fit-out practices on what buyers evaluate in commercial seating, workstations, collaborative furniture, and storage.",
-  "Certifications": "Search commercial office furniture certification and procurement standards in India and globally, including BIFMA Compliant, BIFMA LEVEL, UL GREENGUARD Gold, CII GreenPro Ecolabel, and GRIHA V 2019.",
-  "Sustainability": "Search Steelcase People + Planet sustainability themes, corporate ESG goals, low-VOC indoor air quality, green building standards, and sustainable commercial furniture lifecycles in Asia-Pacific and India.",
-  "Thought Leadership": "Search latest Steelcase Asia-Pacific workplace research on how AI, hybrid work, privacy needs, and multi-zone offices are changing workplace strategy in India and APAC.",
-  "Legacy": "Search Indian commercial real estate, Global Capability Center (GCC) growth, and domestic commercial furniture manufacturing trends across major Indian business hubs."
-};
-
-const PILLAR_SPECIFIC_INSTRUCTIONS = {
-  "Product Spotlight": "Focus strictly on commercial workspace product categories and buyer specification criteria (ergonomics, adjustability, durability, modular flexibility, indoor air quality) grounded in live research. Do NOT invent specific SKU specs or treat certification audit sheets as a product catalogue.",
-  "Certifications": "Anchor on Durian Workspaces' verified certification counts and confirmed credentials from Brand Knowledge JSON (500 CII GreenPro, 115 UL GREENGUARD Gold, 31 BIFMA Compliant, 7 BIFMA LEVEL, 10 GRIHA V 2019, CII GreenCo Silver, AIOTA Office Furniture, FSC-C095259, PEFC, IGBC) and explain their practical value in B2B procurement.",
-  "Sustainability": "Connect verified sustainability credentials (CII GreenPro, UL GREENGUARD Gold, GRIHA V 2019, CII GreenCo Silver, FSC-C095259, PEFC, IGBC) and live research on sustainable commercial spaces without claiming unverified checklist items.",
-  "Thought Leadership": "Translate live workplace research (such as Steelcase APAC findings on AI and multi-zone spaces) into clear strategic takeaways for Indian workspace leaders and architects.",
-  "Legacy": "Highlight long-term manufacturing trust, institutional credibility, and enterprise readiness for Durian Workspaces based on live market research and verified brand credentials."
+  "Product Spotlight": "Search live web sources on Steelcase Asia-Pacific insights, AFC India commercial workspace trends, and Indian enterprise office fit-outs for buyer criteria in commercial seating, workstations, and storage.",
+  "Certifications": "Search live web sources on BIFMA Compliant, BIFMA LEVEL, UL GREENGUARD Gold, CII GreenPro Ecolabel, and GRIHA V 2019 in commercial office furniture and procurement.",
+  "Sustainability": "Search live web sources on Steelcase People + Planet, corporate ESG goals, low-VOC indoor air quality, and sustainable commercial office furniture.",
+  "Thought Leadership": "Search live web sources on Steelcase Asia-Pacific workplace research, hybrid office trends, acoustic privacy, and multi-zone workplace design in India and APAC.",
+  "Legacy": "Search live web sources on Indian commercial real estate, GCC office growth, and domestic commercial furniture manufacturing trends."
 };
 
 if (!GEMINI_KEY) {
-  console.error("ERROR: GEMINI_API_KEY secret is missing.");
+  console.error("ERROR: GEMINI_API_KEY secret is missing in GitHub Actions secrets.");
   process.exit(1);
 }
 
-async function runLiveOnlineResearch(pillar) {
-  const queryPrompt = [
+function formatTimestamps(dateObj = new Date()) {
+  const istLabel = dateObj.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+  return {
+    createdAt: dateObj.toISOString(),
+    istTimestamp: `${istLabel} IST`,
+    utcTimestamp: dateObj.toUTCString()
+  };
+}
+
+function extractJsonObject(rawText) {
+  if (!rawText) return null;
+  const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch (_) {
+    return null;
+  }
+}
+
+async function researchWeb(pillar) {
+  const prompt = [
     PILLAR_RESEARCH_QUERIES[pillar],
-    "Summarize 4-5 concrete, verifiable points, trends, or findings from your live search results with source names. Keep it concise and factual."
+    "Return 4 concise, factual bullet points from live web search results with source names. Do not invent facts."
   ].join("\n");
 
   for (const model of GEMINI_MODELS) {
@@ -48,7 +71,7 @@ async function runLiveOnlineResearch(pillar) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: queryPrompt }] }],
+            contents: [{ parts: [{ text: prompt }] }],
             tools: [{ google_search: {} }],
             generationConfig: { temperature: 0.3 }
           })
@@ -60,13 +83,13 @@ async function runLiveOnlineResearch(pillar) {
         ?.map(p => p.text || "")
         .join("\n")
         .trim();
-      if (text && text.length > 80) return text;
+      if (text && text.length > 60) return text;
     } catch (_) {}
   }
-  return "Use verified research points on commercial workspace design, ergonomic performance, and green-building standards.";
+  return "Focus on verified buyer priorities in commercial workspaces, ergonomic design, indoor air quality, and sustainable procurement.";
 }
 
-async function callGeminiJson(prompt) {
+async function generatePostJson(prompt) {
   for (const model of GEMINI_MODELS) {
     try {
       const res = await fetch(
@@ -82,63 +105,67 @@ async function callGeminiJson(prompt) {
       );
       if (!res.ok) continue;
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (text) return JSON.parse(text);
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.map(p => p.text || "")
+        .join("\n");
+      const parsed = extractJsonObject(text);
+      if (parsed && parsed.heading && parsed.body && parsed.hashtags) {
+        return parsed;
+      }
     } catch (_) {}
   }
   return null;
 }
 
 (async () => {
-  const existing = fs.existsSync(POSTS_PATH) ? JSON.parse(fs.readFileSync(POSTS_PATH, "utf8")) : [];
-  const knowledge = fs.existsSync(KNOWLEDGE_PATH) ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8")) : {};
+  fs.mkdirSync(path.dirname(POSTS_PATH), { recursive: true });
+  const existing = fs.existsSync(POSTS_PATH)
+    ? JSON.parse(fs.readFileSync(POSTS_PATH, "utf8"))
+    : [];
+  const knowledge = fs.existsSync(KNOWLEDGE_PATH)
+    ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"))
+    : { brand: "Durian Workspaces", note: "No separate product list uploaded yet." };
 
-  const recentPillars = existing.slice(0, 5).map(p => p.pillar);
-  const targetPillars = FROZEN_PILLARS
-    .slice()
-    .sort((a, b) => recentPillars.indexOf(a) - recentPillars.indexOf(b))
-    .slice(0, 2);
+  const lastPillar = existing[0]?.pillar;
+  const nextPillar = lastPillar && FROZEN_PILLARS.includes(lastPillar)
+    ? FROZEN_PILLARS[(FROZEN_PILLARS.indexOf(lastPillar) + 1) % FROZEN_PILLARS.length]
+    : FROZEN_PILLARS[0];
 
   const recentHeadings = existing.slice(0, 25).map(p => `- ${p.heading}`).join("\n");
-  const newPosts = [];
+  console.log(`Researching web for pillar: ${nextPillar}...`);
+  const webBrief = await researchWeb(nextPillar);
 
-  for (const pillar of targetPillars) {
-    console.log(`Running live online research for pillar: ${pillar}...`);
-    const liveResearchBrief = await runLiveOnlineResearch(pillar);
+  const prompt = [
+    "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
+    `Write 1 original, clean, AEO- and GEO-friendly LinkedIn post strictly for the pillar: "${nextPillar}".`,
+    "RULES:",
+    "1. Ground insights in the Live Web Research Brief and Brand Knowledge JSON below.",
+    "2. Do not treat certification sheets as a product list or invent product specs before a product list is provided.",
+    "3. Keep body copy neat, scannable, and well-aligned with short paragraphs and clean bullets.",
+    "4. Do not repeat any of the Recent Headings below.",
+    "Return ONLY valid JSON with keys: pillar, heading, body, hashtags.",
+    "Live Web Research Brief:\n" + webBrief,
+    "Brand Knowledge JSON:\n" + JSON.stringify(knowledge),
+    "Recent Headings to Avoid:\n" + recentHeadings
+  ].join("\n\n");
 
-    const writePrompt = [
-      "You are the B2B Content Strategist for Durian Workspaces (commercial office furniture & workspaces in India).",
-      `Write 1 original, authoritative LinkedIn post strictly for the frozen pillar: "${pillar}".`,
-      PILLAR_SPECIFIC_INSTRUCTIONS[pillar],
-      "AEO & GEO OPTIMIZATION RULES:",
-      "1. Follow strictComplianceRule in Brand Knowledge JSON: never cite unverified tracker items as certified or invent product specs before a product list is uploaded.",
-      "2. Frame the heading as a clear, high-intent AEO/GEO headline or question.",
-      "3. Structure body copy with scannable paragraphs, structured takeaways, and end with an engaging B2B question.",
-      "4. Never repeat any of the Recent Headings below.",
-      "Return ONLY valid JSON matching this exact schema:",
-      `{"pillar":"${pillar}","heading":"Compelling AEO/GEO headline (max 110 chars)","body":"170-240 word LinkedIn post copy with clean line breaks","hashtags":"#DurianWorkspaces plus 5-6 relevant B2B hashtags"}`,
-      "Live Online Research Brief:\n" + liveResearchBrief,
-      "Brand Knowledge JSON:\n" + JSON.stringify(knowledge),
-      "Recent Headings to Avoid:\n" + recentHeadings
-    ].join("\n\n");
-
-    const generated = await callGeminiJson(writePrompt);
-    if (generated && generated.heading && generated.body && generated.hashtags) {
-      newPosts.push({
-        id: `dw-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        pillar,
-        heading: generated.heading.trim(),
-        body: generated.body.trim(),
-        hashtags: generated.hashtags.trim(),
-        createdAt: new Date().toISOString()
-      });
-      console.log(`Generated [${pillar}]: ${generated.heading}`);
-    }
+  const generated = await generatePostJson(prompt);
+  if (!generated) {
+    console.error("ERROR: Failed to generate valid post JSON from Gemini.");
+    process.exit(1);
   }
 
-  if (newPosts.length > 0) {
-    const updated = [...newPosts, ...existing].slice(0, 100);
-    fs.writeFileSync(POSTS_PATH, JSON.stringify(updated, null, 2));
-    console.log(`Saved ${newPosts.length} posts (total: ${updated.length}).`);
-  }
+  const stamps = formatTimestamps(new Date());
+  const newPost = {
+    id: `dw-${Date.now()}`,
+    pillar: nextPillar,
+    heading: String(generated.heading).trim(),
+    body: String(generated.body).trim(),
+    hashtags: String(generated.hashtags).trim(),
+    ...stamps
+  };
+
+  const updated = [newPost, ...existing].slice(0, 120);
+  fs.writeFileSync(POSTS_PATH, JSON.stringify(updated, null, 2));
+  console.log(`Added [${nextPillar}] at ${stamps.istTimestamp}: ${newPost.heading}`);
 })();
