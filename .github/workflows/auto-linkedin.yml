@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Generate Hourly Post with Web Research
+      - name: Generate Hourly Posts with Web Research
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-linkedin.js
@@ -30,4 +30,4 @@ jobs:
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
           git add data/posts.json
-          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn post" && git push)
+          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts" && git push)
