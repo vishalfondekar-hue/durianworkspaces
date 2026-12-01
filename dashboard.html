@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Durian Workspaces — LinkedIn Content Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    if (localStorage.getItem("dw_hub_auth_v1") !== "authenticated") {
+      window.location.replace("/index.html");
+    }
+  </script>
+  <style>
+    :root {
+      --white: #ffffff;
+      --paper: #f6f7fa;
+      --ink: #101218;
+      --navy: #131742;
+      --gold: #c89d28;
+      --crimson: #c8102e;
+      --muted: #525666;
+      --line: #dfe2ec;
+      --max: 1320px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    .top-gold { height: 4px; background: var(--gold); }
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      padding: 11px 24px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .topbar-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .logout-btn {
+      color: #ffd166;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .masthead {
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      padding: 22px 24px;
+    }
+    .masthead-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-title {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-top: 4px;
+    }
+    .search-box {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-family: inherit;
+      font-size: 0.84rem;
+      width: min(320px, 100%);
+    }
+    .search-box:focus { outline: none; border-color: var(--crimson); background: var(--white); }
+
+    .tabs-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+    }
+    .tabs-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-inner::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 16px 4px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      color: var(--crimson);
+      border-bottom-color: var(--crimson);
+    }
+
+    .main-wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .status-row h2 {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .count-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 26px;
+    }
+    .post-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--ink);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .post-card[data-pillar="Product Spotlight"] { border-top-color: #c8102e; }
+    .post-card[data-pillar="Certifications"] { border-top-color: #131742; }
+    .post-card[data-pillar="Sustainability"] { border-top-color: #1b6b47; }
+    .post-card[data-pillar="Thought Leadership"] { border-top-color: #c89d28; }
+    .post-card[data-pillar="Legacy"] { border-top-color: #5a3825; }
+
+    .pillar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .pillar-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #f2f3f8;
+      color: var(--ink);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .aeo-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .post-card h3 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+    .body-copy {
+      font-size: 0.88rem;
+      color: #242731;
+      white-space: pre-line;
+      line-height: 1.72;
+      padding: 16px;
+      background: #fafbfe;
+      border: 1px solid #eceef5;
+      margin-bottom: 14px;
+    }
+    .hashtags {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1a4d8f;
+      line-height: 1.5;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .copy-btn {
+      padding: 10px 16px;
+      background: var(--crimson);
+      color: var(--white);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .copy-btn:hover { background: var(--ink); }
+    .copy-btn.secondary {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+    .copy-btn.secondary:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+    @media (max-width: 900px) {
+      .posts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-gold"></div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>Durian Workspaces &bull; AEO &amp; GEO LinkedIn Content Desk</span>
+      <button type="button" class="logout-btn" id="logoutBtn">Sign Out &rarr;</button>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <div class="brand-title">Durian Workspaces</div>
+        <div class="brand-sub">B2B LinkedIn Research &amp; Copy Repository</div>
+      </div>
+      <input type="search" id="searchInput" class="search-box" placeholder="Search headings, keywords, or hashtags..." />
+    </div>
+  </header>
+
+  <nav class="tabs-bar" aria-label="Content Pillars">
+    <div class="tabs-inner" id="pillarTabs">
+      <button type="button" class="tab-btn active" data-pillar="All">All</button>
+      <button type="button" class="tab-btn" data-pillar="Product Spotlight">Product Spotlight</button>
+      <button type="button" class="tab-btn" data-pillar="Certifications">Certifications</button>
+      <button type="button" class="tab-btn" data-pillar="Sustainability">Sustainability</button>
+      <button type="button" class="tab-btn" data-pillar="Thought Leadership">Thought Leadership</button>
+      <button type="button" class="tab-btn" data-pillar="Legacy">Legacy</button>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <div class="status-row">
+      <h2 id="activeHeading">All Content Pillars</h2>
+      <span class="count-badge" id="postCount">0 Posts</span>
+    </div>
+    <div class="posts-grid" id="postsGrid"></div>
+  </main>
+
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("dw_hub_auth_v1");
+      window.location.replace("/index.html");
+    });
+
+    let ALL_POSTS = [];
+    let currentPillar = "All";
+
+    async function loadPosts() {
+      try {
+        const res = await fetch("/data/posts.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          ALL_POSTS = await res.json();
+          renderPosts();
+        }
+      } catch (e) {
+        console.error("Failed to load posts.json", e);
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderPosts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = ALL_POSTS.filter(p => {
+        const matchPillar = currentPillar === "All" || p.pillar === currentPillar;
+        const matchQuery = !q ||
+          (p.heading || "").toLowerCase().includes(q) ||
+          (p.body || "").toLowerCase().includes(q) ||
+          (p.hashtags || "").toLowerCase().includes(q);
+        return matchPillar && matchQuery;
+      });
+
+      document.getElementById("activeHeading").textContent = currentPillar === "All" ? "All Content Pillars" : currentPillar;
+      document.getElementById("postCount").textContent = `${filtered.length} ${filtered.length === 1 ? "Post" : "Posts"} Ready`;
+
+      const grid = document.getElementById("postsGrid");
+      grid.innerHTML = filtered.map((post, idx) => `
+        <article class="post-card" data-pillar="${escapeHtml(post.pillar)}">
+          <div>
+            <div class="pillar-row">
+              <span class="pillar-pill">Pillar: ${escapeHtml(post.pillar)}</span>
+              <span class="aeo-tag">AEO + GEO Ready</span>
+            </div>
+            <h3>${escapeHtml(post.heading)}</h3>
+            <div class="body-copy">${escapeHtml(post.body)}</div>
+            <div class="hashtags">${escapeHtml(post.hashtags)}</div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full LinkedIn Post</button>
+            <button type="button" class="copy-btn secondary" data-idx="${idx}" data-mode="body">Copy Body Only</button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = filtered[Number(btn.dataset.idx)];
+          const textToCopy = btn.dataset.mode === "full"
+            ? `${item.heading}\n\n${item.body}\n\n${item.hashtags}`
+            : item.body;
+          await navigator.clipboard.writeText(textToCopy);
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = original; }, 1800);
+        });
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentPillar = tab.dataset.pillar;
+        renderPosts();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderPosts);
+    loadPosts();
+  </script>
+</body>
+</html>
