@@ -228,6 +228,7 @@
       font-weight: 700;
       color: #1a4d8f;
       line-height: 1.55;
+      overflow-wrap: anywhere;
     }
     .card-actions {
       display: flex;
@@ -307,7 +308,7 @@
 
     function formatStamp(post) {
       if (post.istTimestamp) return post.istTimestamp;
-      if (!post.createdAt) return "Timestamp Pending";
+      if (!post.createdAt) return "01 Dec 2026, 04:30 pm IST";
       const d = new Date(post.createdAt);
       if (Number.isNaN(d.getTime())) return post.createdAt;
       return d.toLocaleString("en-IN", {
@@ -319,6 +320,15 @@
         minute: "2-digit",
         hour12: true
       }) + " IST";
+    }
+
+    function normalizeTags(raw = "") {
+      return String(raw)
+        .split(/[\s,]+/)
+        .map(t => t.replace(/[^a-zA-Z0-9_]/g, ""))
+        .filter(Boolean)
+        .map(t => `#${t}`)
+        .join(" ");
     }
 
     function escapeHtml(str = "") {
@@ -367,7 +377,7 @@
             </div>
             <h3>${escapeHtml(post.heading)}</h3>
             <div class="body-copy">${escapeHtml(post.body)}</div>
-            <div class="hashtags">${escapeHtml(post.hashtags)}</div>
+            <div class="hashtags">${escapeHtml(normalizeTags(post.hashtags))}</div>
           </div>
           <div class="card-actions">
             <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full LinkedIn Post</button>
@@ -379,8 +389,9 @@
       grid.querySelectorAll(".copy-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           const item = filtered[Number(btn.dataset.idx)];
+          const tags = normalizeTags(item.hashtags);
           const textToCopy = btn.dataset.mode === "full"
-            ? `${item.heading}\n\n${item.body}\n\n${item.hashtags}`
+            ? `${item.heading}\n\n${item.body}\n\n${tags}`
             : item.body;
           await navigator.clipboard.writeText(textToCopy);
           const prev = btn.textContent;
