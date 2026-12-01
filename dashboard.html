@@ -215,11 +215,11 @@
       color: var(--ink);
     }
     .body-copy {
-      font-size: 0.87rem;
+      font-size: 0.88rem;
       color: #232733;
       white-space: pre-line;
       line-height: 1.72;
-      padding: 15px 16px;
+      padding: 16px;
       background: #fafbfe;
       border: 1px solid #eceef6;
       margin-bottom: 12px;
@@ -297,11 +297,11 @@
       color: var(--muted);
     }
 
-    /* Social Creative Studio Modal */
+    /* Campaign Creative Studio Modal */
     .studio-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 19, 26, 0.74);
+      background: rgba(17, 19, 26, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -313,7 +313,7 @@
     .studio-modal {
       background: var(--white);
       border: 1px solid var(--line);
-      max-width: 1020px;
+      max-width: 1060px;
       width: 100%;
       padding: 24px;
       display: grid;
@@ -321,87 +321,23 @@
       gap: 24px;
       align-items: start;
     }
-    .creative-1x1-preview {
-      aspect-ratio: 1 / 1;
+    .canvas-preview-wrap {
       width: 100%;
       background: var(--creative-grey);
       border: 1px solid #cfd5e3;
-      padding: 28px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-    .creative-top-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 8px;
-      background: var(--crimson);
-    }
-    .creative-visual-badge {
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: var(--navy);
-      color: var(--white);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 6px 12px;
-      width: fit-content;
+      justify-content: center;
     }
-    .creative-visual-badge span.dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-      display: inline-block;
+    #campaignCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
     }
-    .creative-heading {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.28rem;
-      font-weight: 900;
-      line-height: 1.22;
-      color: var(--navy);
-      margin: 14px 0 12px;
-    }
-    .creative-subtext-card {
-      background: var(--white);
-      border: 1px solid #d6dbe8;
-      border-left: 5px solid var(--crimson);
-      padding: 14px 16px;
-      box-shadow: 0 8px 24px rgba(19, 23, 66, 0.05);
-    }
-    .creative-subtext {
-      font-family: 'Rubik', sans-serif;
-      font-size: 0.84rem;
-      font-weight: 400;
-      line-height: 1.55;
-      color: #242938;
-    }
-    .creative-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid rgba(19, 23, 66, 0.16);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.64rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--navy);
-    }
-
     .studio-controls {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .studio-header {
       display: flex;
@@ -425,25 +361,30 @@
       padding: 4px 8px;
     }
     .close-btn:hover { color: var(--crimson); }
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .field-label {
       display: block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .studio-input, .studio-textarea, .studio-select {
       width: 100%;
       border: 1px solid var(--line);
       background: var(--paper);
-      padding: 10px 12px;
-      font-size: 0.84rem;
+      padding: 9px 11px;
+      font-size: 0.82rem;
       color: var(--ink);
     }
     .studio-input, .studio-select { font-family: 'Montserrat', sans-serif; font-weight: 700; }
-    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 115px; resize: vertical; line-height: 1.5; }
+    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 82px; resize: vertical; line-height: 1.45; }
     .studio-input:focus, .studio-textarea:focus, .studio-select:focus {
       outline: none;
       border-color: var(--navy);
@@ -459,6 +400,7 @@
     @media (max-width: 900px) {
       .posts-grid { grid-template-columns: 1fr; }
       .studio-modal { grid-template-columns: 1fr; }
+      .two-col-inputs { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -475,7 +417,7 @@
     <div class="masthead-inner">
       <div>
         <div class="brand-title">Durian Workspaces</div>
-        <div class="brand-sub">Hourly Researched LinkedIn Copy &amp; 1:1 Social Creative Studio</div>
+        <div class="brand-sub">Hourly Researched LinkedIn Copy &amp; Campaign Creative Studio</div>
       </div>
       <input type="search" id="searchInput" class="search-box" placeholder="Search headings, copy, or hashtags..." />
     </div>
@@ -502,49 +444,63 @@
 
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
-      <div class="creative-1x1-preview" id="livePreview">
-        <div class="creative-top-accent"></div>
-        <div>
-          <div class="creative-visual-badge"><span class="dot"></span><span id="previewPillar">CERTIFICATIONS</span></div>
-          <div class="creative-heading" id="previewHeading">Headline in Montserrat</div>
-          <div class="creative-subtext-card">
-            <div class="creative-subtext" id="previewSubtext">Subtext in Rubik for LinkedIn 1:1 social creative.</div>
-          </div>
-        </div>
-        <div class="creative-footer">
-          <span>DURIAN WORKSPACES</span>
-          <span id="previewTagline">INSIGHT BRIEF</span>
-        </div>
+      <div class="canvas-preview-wrap">
+        <canvas id="campaignCanvas" width="1080" height="1080"></canvas>
       </div>
 
       <div class="studio-controls">
         <div class="studio-header">
-          <h3 id="studioTitle">1:1 Social Media Creative Studio</h3>
+          <h3 id="studioTitle">Agency Social Creative Studio</h3>
           <button type="button" class="close-btn" id="closeStudioBtn" aria-label="Close Studio">&times;</button>
         </div>
 
-        <div>
-          <label class="field-label" for="studioStyleSelect">Social Creative Layout Style</label>
-          <select id="studioStyleSelect" class="studio-select">
-            <option value="editorial">Editorial Light-Grey Card</option>
-            <option value="accent-band">Left Accent Column Graphic</option>
-            <option value="minimal-frame">Framed Architectural Card</option>
-          </select>
+        <div class="two-col-inputs">
+          <div>
+            <label class="field-label" for="studioAspectSelect">Aspect Ratio</label>
+            <select id="studioAspectSelect" class="studio-select">
+              <option value="1:1">1:1 Square (1080 &times; 1080)</option>
+              <option value="4:5">4:5 Portrait (1080 &times; 1350)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="studioThemeSelect">Top Visual Scene</label>
+            <select id="studioThemeSelect" class="studio-select">
+              <option value="forest">Biophilic Forest Ridge</option>
+              <option value="architecture">Modern Daylight Atrium</option>
+              <option value="minimal-grey">Clean Light-Grey Studio</option>
+            </select>
+          </div>
         </div>
 
         <div>
-          <label class="field-label" for="studioHeadingInput">Creative Heading (Montserrat)</label>
-          <input type="text" id="studioHeadingInput" class="studio-input" maxlength="140" />
+          <label class="field-label" for="studioHeroInput">Hero Display Heading (Montserrat)</label>
+          <input type="text" id="studioHeroInput" class="studio-input" maxlength="80" />
+        </div>
+
+        <div class="two-col-inputs">
+          <div>
+            <label class="field-label" for="studioBadgeTitleInput">Emblem / Callout Title (Montserrat)</label>
+            <input type="text" id="studioBadgeTitleInput" class="studio-input" maxlength="48" />
+          </div>
+          <div>
+            <label class="field-label" for="studioEmblemCodeInput">Emblem Seal Text</label>
+            <input type="text" id="studioEmblemCodeInput" class="studio-input" maxlength="24" />
+          </div>
         </div>
 
         <div>
-          <label class="field-label" for="studioSubtextInput">Subtext / Key Takeaway (Rubik)</label>
-          <textarea id="studioSubtextInput" class="studio-textarea" maxlength="320"></textarea>
+          <label class="field-label" for="studioSubtextInput">Subtext Copy (Rubik)</label>
+          <textarea id="studioSubtextInput" class="studio-textarea" maxlength="190"></textarea>
+        </div>
+
+        <div>
+          <label class="field-label" for="studioBgUpload">Optional: Upload Custom Top Photo</label>
+          <input type="file" id="studioBgUpload" accept="image/*" class="studio-input" />
         </div>
 
         <div class="studio-actions">
-          <button type="button" class="copy-btn creative-btn" id="downloadPngBtn">Download 1:1 Social PNG (1080&times;1080)</button>
-          <button type="button" class="copy-btn secondary" id="resetSubtextBtn">Auto-Extract Subtext</button>
+          <button type="button" class="copy-btn creative-btn" id="downloadPngBtn">Download Campaign PNG</button>
+          <button type="button" class="copy-btn secondary" id="clearCustomImgBtn">Reset Scene</button>
         </div>
       </div>
     </div>
@@ -559,6 +515,7 @@
     let ALL_POSTS = [];
     let currentPillar = "All";
     let activeCreativePost = null;
+    let uploadedTopImg = null;
 
     function formatStamp(post) {
       if (post.istTimestamp) return post.istTimestamp;
@@ -585,16 +542,6 @@
         .join(" ");
     }
 
-    function extractConciseSubtext(post) {
-      if (post.creativeSubtext) return String(post.creativeSubtext).slice(0, 260);
-      const clean = String(post.body || "")
-        .replace(/^[-•*]\s*/gm, "")
-        .replace(/\n+/g, " ")
-        .trim();
-      const sentences = clean.match(/[^.!?]+[.!?]+/g) || [clean];
-      return sentences.slice(0, 2).join(" ").trim().slice(0, 260);
-    }
-
     function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -604,7 +551,7 @@
     }
 
     function safeUrl(url = "") {
-      return /^https?:\/\//i.test(url) ? url : "https://www.steelcase.com/asia-en/insights-research/";
+      return /^https?:\/\//i.test(url) ? url : "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices";
     }
 
     async function loadPosts() {
@@ -619,38 +566,14 @@
       }
     }
 
-    function syncPreviewFromInputs() {
-      const heading = document.getElementById("studioHeadingInput").value.trim();
-      const subtext = document.getElementById("studioSubtextInput").value.trim();
-      const style = document.getElementById("studioStyleSelect").value;
-      document.getElementById("previewPillar").textContent = (activeCreativePost?.pillar || "DURIAN WORKSPACES").toUpperCase();
-      document.getElementById("previewHeading").textContent = heading || "Workspace Insights";
-      document.getElementById("previewSubtext").textContent = subtext || "";
-      document.getElementById("previewTagline").textContent =
-        style === "accent-band" ? "FIELD PERSPECTIVE" : style === "minimal-frame" ? "SPECIFICATION BRIEF" : "INSIGHT BRIEF";
-    }
-
-    function openCreativeStudio(post) {
-      activeCreativePost = post;
-      document.getElementById("studioHeadingInput").value = post.heading || "";
-      document.getElementById("studioSubtextInput").value = extractConciseSubtext(post);
-      syncPreviewFromInputs();
-      document.getElementById("studioModal").classList.add("open");
-    }
-
-    function closeCreativeStudio() {
-      document.getElementById("studioModal").classList.remove("open");
-      activeCreativePost = null;
-    }
-
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 6) {
+    function wrapCanvasLines(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
       const words = String(text || "").split(/\s+/).filter(Boolean);
       const lines = [];
       let current = "";
       for (const word of words) {
-        const testLine = current ? `${current} ${word}` : word;
-        if (ctx.measureText(testLine).width <= maxWidth) {
-          current = testLine;
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
         } else {
           if (current) lines.push(current);
           current = word;
@@ -658,116 +581,291 @@
         }
       }
       if (current && lines.length < maxLines) lines.push(current);
-      if (lines.length === maxLines && words.length > 0) {
-        lines[maxLines - 1] = lines[maxLines - 1].replace(/\.*$/, "") + "…";
-      }
-      lines.forEach((line, i) => {
-        ctx.fillText(line, x, y + i * lineHeight);
-      });
+      lines.forEach((line, idx) => ctx.fillText(line, x, y + idx * lineHeight));
       return y + lines.length * lineHeight;
     }
 
-    async function download1x1Png() {
-      if (!activeCreativePost) return;
-      await document.fonts.ready;
+    function drawCurvedArcText(ctx, text, centerX, centerY, radius, startAngle, endAngle) {
+      const chars = text.split("");
+      if (chars.length <= 1) return;
+      const step = (endAngle - startAngle) / (chars.length - 1);
+      ctx.save();
+      chars.forEach((ch, i) => {
+        const angle = startAngle + i * step;
+        ctx.save();
+        ctx.translate(centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius);
+        ctx.rotate(angle + Math.PI / 2);
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
 
-      const size = 1080;
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      const style = document.getElementById("studioStyleSelect").value;
+    function drawBottomCurvedArcText(ctx, text, centerX, centerY, radius, startAngle, endAngle) {
+      const chars = text.split("");
+      if (chars.length <= 1) return;
+      const step = (endAngle - startAngle) / (chars.length - 1);
+      ctx.save();
+      chars.forEach((ch, i) => {
+        const angle = startAngle - i * step;
+        ctx.save();
+        ctx.translate(centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius);
+        ctx.rotate(angle - Math.PI / 2);
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
 
-      // Light grey social graphic background
-      ctx.fillStyle = "#eceef4";
-      ctx.fillRect(0, 0, size, size);
+    function drawStudioFurnitureIllustration(ctx, width, baseY) {
+      // Minimal architectural linear workstation & twin ergonomic task chairs on light-grey floor
+      const deskW = width * 0.66;
+      const deskX = (width - deskW) / 2;
+      const deskTopY = baseY - 115;
 
-      // Subtle geometric graphic accents
-      if (style === "accent-band") {
-        ctx.fillStyle = "#131742";
-        ctx.fillRect(0, 0, 28, size);
-        ctx.fillStyle = "#c8102e";
-        ctx.fillRect(28, 0, 10, size);
-      } else if (style === "minimal-frame") {
-        ctx.strokeStyle = "rgba(19, 23, 66, 0.16)";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(44, 44, size - 88, size - 88);
-        ctx.fillStyle = "#c8102e";
-        ctx.fillRect(0, 0, size, 12);
-      } else {
-        ctx.fillStyle = "#c8102e";
-        ctx.fillRect(0, 0, size, 12);
-        ctx.fillStyle = "rgba(19, 23, 66, 0.04)";
-        ctx.fillRect(680, 0, 400, size);
-      }
+      // Soft floor shadow
+      const shadowGrad = ctx.createLinearGradient(0, baseY - 25, 0, baseY + 35);
+      shadowGrad.addColorStop(0, "rgba(19, 23, 66, 0.08)");
+      shadowGrad.addColorStop(1, "rgba(19, 23, 66, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.fillRect(deskX - 24, baseY - 12, deskW + 48, 42);
 
-      const leftX = style === "accent-band" ? 104 : 84;
-      const contentWidth = size - leftX - 84;
-
-      // Dark navy pillar pill
-      const pillarLabel = (activeCreativePost.pillar || "DURIAN WORKSPACES").toUpperCase();
-      ctx.font = "800 22px 'Montserrat', sans-serif";
-      const badgeW = ctx.measureText(pillarLabel).width + 54;
-      ctx.fillStyle = "#131742";
-      ctx.fillRect(leftX, 86, badgeW, 46);
-      ctx.fillStyle = "#c89d28";
+      // Desk legs
+      ctx.strokeStyle = "#d9dce4";
+      ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.arc(leftX + 20, 109, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.textBaseline = "middle";
-      ctx.fillText(pillarLabel, leftX + 36, 109);
-
-      // Headline in Montserrat
-      const headingText = document.getElementById("studioHeadingInput").value.trim();
-      ctx.fillStyle = "#131742";
-      ctx.font = "900 54px 'Montserrat', sans-serif";
-      ctx.textBaseline = "top";
-      const afterHeadingY = wrapCanvasText(ctx, headingText, leftX, 174, contentWidth, 68, 4);
-
-      // Subtext card in Rubik on white surface
-      const subtext = document.getElementById("studioSubtextInput").value.trim();
-      const boxTop = Math.max(afterHeadingY + 34, 465);
-      const boxHeight = 365;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(leftX, boxTop, contentWidth, boxHeight);
-      ctx.strokeStyle = "#d6dbe8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(leftX, boxTop, contentWidth, boxHeight);
-      ctx.fillStyle = "#c8102e";
-      ctx.fillRect(leftX, boxTop, 12, boxHeight);
-
-      ctx.fillStyle = "#242938";
-      ctx.font = "400 32px 'Rubik', sans-serif";
-      wrapCanvasText(ctx, subtext, leftX + 38, boxTop + 34, contentWidth - 72, 48, 6);
-
-      // Footer
-      ctx.strokeStyle = "rgba(19, 23, 66, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(leftX, 958);
-      ctx.lineTo(size - 84, 958);
+      ctx.moveTo(deskX + 34, deskTopY + 10);
+      ctx.lineTo(deskX + 16, baseY);
+      ctx.moveTo(deskX + deskW - 34, deskTopY + 10);
+      ctx.lineTo(deskX + deskW - 16, baseY);
       ctx.stroke();
 
-      ctx.fillStyle = "#131742";
-      ctx.font = "800 22px 'Montserrat', sans-serif";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText("DURIAN WORKSPACES", leftX, 1002);
+      // Wood grain tabletop
+      ctx.fillStyle = "#b98a63";
+      ctx.fillRect(deskX, deskTopY, deskW, 12);
+      ctx.fillStyle = "#8c613e";
+      ctx.fillRect(deskX, deskTopY + 10, deskW, 4);
 
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#585d70";
-      ctx.fillText("LINKEDIN 1:1 SOCIAL GRAPHIC", size - 84, 1002);
+      // White pedestal cabinet under desk
+      ctx.fillStyle = "#f7f8fb";
+      ctx.strokeStyle = "#cfd5e2";
+      ctx.lineWidth = 2;
+      const pedX = deskX + deskW * 0.45;
+      ctx.fillRect(pedX, deskTopY + 26, 78, 82);
+      ctx.strokeRect(pedX, deskTopY + 26, 78, 82);
+
+      // Two sleek charcoal ergonomic chairs
+      [deskX + deskW * 0.27, deskX + deskW * 0.73].forEach(cx => {
+        // Chair column & 5-star base
+        ctx.strokeStyle = "#222632";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx, deskTopY + 42);
+        ctx.lineTo(cx, baseY - 8);
+        ctx.moveTo(cx - 34, baseY - 4);
+        ctx.lineTo(cx + 34, baseY - 4);
+        ctx.stroke();
+
+        // Seat cushion
+        ctx.fillStyle = "#252936";
+        ctx.beginPath();
+        ctx.roundRect(cx - 36, deskTopY + 30, 72, 14, 6);
+        ctx.fill();
+
+        // Mesh backrest + headrest
+        ctx.fillStyle = "#2f3545";
+        ctx.beginPath();
+        ctx.roundRect(cx - 30, deskTopY - 56, 60, 82, 12);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(cx - 20, deskTopY - 82, 40, 20, 8);
+        ctx.fill();
+      });
+    }
+
+    async function renderCampaignCanvas() {
+      await document.fonts.ready;
+      const canvas = document.getElementById("campaignCanvas");
+      const aspect = document.getElementById("studioAspectSelect").value;
+      const theme = document.getElementById("studioThemeSelect").value;
+
+      const width = 1080;
+      const height = aspect === "4:5" ? 1350 : 1080;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      const splitY = Math.round(height * 0.44);
+
+      // Lower light-grey studio surface
+      ctx.fillStyle = "#eceef4";
+      ctx.fillRect(0, 0, width, height);
+
+      // Top atmospheric visual zone
+      if (uploadedTopImg) {
+        const scale = Math.max(width / uploadedTopImg.width, splitY / uploadedTopImg.height);
+        const drawW = uploadedTopImg.width * scale;
+        const drawH = uploadedTopImg.height * scale;
+        ctx.drawImage(uploadedTopImg, (width - drawW) / 2, (splitY - drawH) / 2, drawW, drawH);
+        ctx.fillStyle = "rgba(17, 23, 38, 0.34)";
+        ctx.fillRect(0, 0, width, splitY);
+      } else if (theme === "forest") {
+        const skyGrad = ctx.createLinearGradient(0, 0, width, splitY);
+        skyGrad.addColorStop(0, "#233a2c");
+        skyGrad.addColorStop(0.55, "#3f5f3c");
+        skyGrad.addColorStop(1, "#6f8a52");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, splitY);
+
+        // Layered ridge silhouettes
+        ctx.fillStyle = "rgba(25, 42, 31, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(0, splitY * 0.62);
+        ctx.quadraticCurveTo(width * 0.35, splitY * 0.42, width * 0.72, splitY * 0.68);
+        ctx.lineTo(width, splitY * 0.55);
+        ctx.lineTo(width, splitY);
+        ctx.lineTo(0, splitY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(18, 32, 24, 0.62)";
+        ctx.beginPath();
+        ctx.moveTo(0, splitY * 0.78);
+        ctx.quadraticCurveTo(width * 0.52, splitY * 0.56, width, splitY * 0.8);
+        ctx.lineTo(width, splitY);
+        ctx.lineTo(0, splitY);
+        ctx.closePath();
+        ctx.fill();
+      } else if (theme === "architecture") {
+        const archGrad = ctx.createLinearGradient(0, 0, width, splitY);
+        archGrad.addColorStop(0, "#131742");
+        archGrad.addColorStop(1, "#2a356e");
+        ctx.fillStyle = archGrad;
+        ctx.fillRect(0, 0, width, splitY);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.09)";
+        ctx.lineWidth = 2;
+        for (let gx = 90; gx < width; gx += 120) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, splitY);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = "#dfe3ec";
+        ctx.fillRect(0, 0, width, splitY);
+        ctx.fillStyle = "#c8102e";
+        ctx.fillRect(0, 0, width, 10);
+      }
+
+      const isLightTop = !uploadedTopImg && theme === "minimal-grey";
+
+      // Top-right Durian WorkSpaces lockup
+      ctx.fillStyle = "#c89d28";
+      ctx.beginPath();
+      ctx.ellipse(width - 146, 62, 62, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#11131a";
+      ctx.font = "900 22px 'Merriweather', serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Durian", width - 146, 63);
+
+      ctx.fillStyle = isLightTop ? "#131742" : "#ffffff";
+      ctx.font = "700 26px 'Montserrat', sans-serif";
+      ctx.fillText("WorkSpaces", width - 146, 104);
       ctx.textAlign = "left";
 
-      const link = document.createElement("a");
-      const slug = (headingText || "creative")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 40);
-      link.download = `durian-workspaces-1x1-${slug || "post"}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      // Hero Display Heading in Montserrat
+      const heroHeading = document.getElementById("studioHeroInput").value.trim() || "Designed for Better Indoor Air.";
+      ctx.fillStyle = isLightTop ? "#131742" : "#ffffff";
+      ctx.font = "800 58px 'Montserrat', sans-serif";
+      ctx.textBaseline = "top";
+      wrapCanvasLines(ctx, heroHeading, 76, Math.round(splitY * 0.34), 560, 70, 3);
+
+      // Left lower block: Accent rule + Montserrat Title + Rubik Subtext
+      const lowerTop = splitY + 58;
+      ctx.fillStyle = "#6c8c3c";
+      ctx.fillRect(76, lowerTop, 46, 6);
+
+      const badgeTitle = document.getElementById("studioBadgeTitleInput").value.trim() || "GREENGUARD Gold Certified";
+      ctx.fillStyle = "#181c26";
+      ctx.font = "700 36px 'Montserrat', sans-serif";
+      const afterTitleY = wrapCanvasLines(ctx, badgeTitle, 76, lowerTop + 24, 470, 44, 2);
+
+      const subtext = document.getElementById("studioSubtextInput").value.trim();
+      ctx.fillStyle = "#3f4656";
+      ctx.font = "400 25px 'Rubik', sans-serif";
+      wrapCanvasLines(ctx, subtext, 76, afterTitleY + 14, 465, 36, 4);
+
+      // Right floating frosted emblem card straddling the horizon (matching Post 8.jpg)
+      const cardW = 240;
+      const cardH = 264;
+      const cardX = width - 355;
+      const cardY = splitY - Math.round(cardH * 0.48);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner green certification emblem
+      const sealCode = document.getElementById("studioEmblemCodeInput").value.trim() || "GREENGUARD";
+      ctx.fillStyle = "#5c8c2a";
+      ctx.beginPath();
+      ctx.roundRect(cardX + 34, cardY + 34, cardW - 68, cardH - 68, 16);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cardX + cardW / 2, cardY + 86, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#5c8c2a";
+      ctx.font = "900 18px 'Montserrat', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("DW", cardX + cardW / 2, cardY + 87);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 18px 'Montserrat', sans-serif";
+      ctx.fillText(sealCode.toUpperCase().slice(0, 14), cardX + cardW / 2, cardY + 136);
+
+      ctx.fillStyle = "#c89d28";
+      ctx.fillRect(cardX + 46, cardY + 158, cardW - 92, 34);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 16px 'Montserrat', sans-serif";
+      ctx.fillText("VERIFIED", cardX + cardW / 2, cardY + 176);
+
+      // Circular curved seal text around the emblem
+      const centerX = cardX + cardW / 2;
+      const centerY = cardY + cardH / 2;
+      ctx.fillStyle = "#2b3040";
+      ctx.font = "700 13px 'Montserrat', sans-serif";
+      drawCurvedArcText(ctx, "A HEALTHIER WORKPLACE", centerX, centerY, 152, -Math.PI * 0.82, -Math.PI * 0.18);
+      drawBottomCurvedArcText(ctx, "FOR PEOPLE AND THE PLANET", centerX, centerY, 156, Math.PI * 0.84, Math.PI * 0.16);
+      ctx.restore();
+
+      // Studio workstation & chairs at bottom
+      drawStudioFurnitureIllustration(ctx, width, height - 38);
+    }
+
+    function openCreativeStudio(post) {
+      activeCreativePost = post;
+      document.getElementById("studioHeroInput").value = post.creativeHeroHeadline || post.heading || "";
+      document.getElementById("studioBadgeTitleInput").value = post.creativeBadgeTitle || post.certBadge || post.pillar || "";
+      document.getElementById("studioEmblemCodeInput").value = (post.certBadge || post.pillar || "VERIFIED").toUpperCase();
+      document.getElementById("studioSubtextInput").value = post.creativeSubtext || (post.body || "").split("\n")[0].slice(0, 130);
+      document.getElementById("studioModal").classList.add("open");
+      renderCampaignCanvas();
+    }
+
+    function closeCreativeStudio() {
+      document.getElementById("studioModal").classList.remove("open");
+      activeCreativePost = null;
     }
 
     function renderPosts() {
@@ -792,7 +890,7 @@
         grid.innerHTML = `
           <div class="empty-state">
             <h3>Product Spotlight Is Waiting for Your Product Data</h3>
-            <p>No product list or catalogue has been added yet. Share your Durian Workspaces product data to unlock Product Spotlight posts.</p>
+            <p>No product catalogue has been added yet. Share your Durian Workspaces product data to unlock Product Spotlight posts.</p>
           </div>
         `;
         return;
@@ -818,7 +916,7 @@
             <div class="card-actions">
               <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full Post</button>
               <button type="button" class="copy-btn secondary" data-idx="${idx}" data-mode="body">Copy Body</button>
-              <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">1:1 Creative</button>
+              <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">Create Social Visual</button>
             </div>
           </article>
         `;
@@ -859,15 +957,43 @@
     document.getElementById("studioModal").addEventListener("click", e => {
       if (e.target.id === "studioModal") closeCreativeStudio();
     });
-    document.getElementById("studioHeadingInput").addEventListener("input", syncPreviewFromInputs);
-    document.getElementById("studioSubtextInput").addEventListener("input", syncPreviewFromInputs);
-    document.getElementById("studioStyleSelect").addEventListener("change", syncPreviewFromInputs);
-    document.getElementById("resetSubtextBtn").addEventListener("click", () => {
-      if (!activeCreativePost) return;
-      document.getElementById("studioSubtextInput").value = extractConciseSubtext(activeCreativePost);
-      syncPreviewFromInputs();
+
+    ["studioAspectSelect", "studioThemeSelect", "studioHeroInput", "studioBadgeTitleInput", "studioEmblemCodeInput", "studioSubtextInput"]
+      .forEach(id => {
+        document.getElementById(id).addEventListener("input", renderCampaignCanvas);
+        document.getElementById(id).addEventListener("change", renderCampaignCanvas);
+      });
+
+    document.getElementById("studioBgUpload").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedTopImg = img;
+          renderCampaignCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-    document.getElementById("downloadPngBtn").addEventListener("click", download1x1Png);
+
+    document.getElementById("clearCustomImgBtn").addEventListener("click", () => {
+      uploadedTopImg = null;
+      document.getElementById("studioBgUpload").value = "";
+      renderCampaignCanvas();
+    });
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      const canvas = document.getElementById("campaignCanvas");
+      const hero = document.getElementById("studioHeroInput").value.trim() || "campaign";
+      const slug = hero.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
+      const link = document.createElement("a");
+      link.download = `durian-workspaces-${slug || "creative"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
 
     loadPosts();
   </script>
