@@ -15,33 +15,55 @@ const ALL_FIVE_PILLARS = [
   "Legacy"
 ];
 
+const EXACT_FALLBACK_URLS = {
+  "cert-bifma-compliant": "https://compliant.bifma.org/?brand-name=DURIAN",
+  "cert-greenguard-gold": "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
+  "cert-greenpro": "https://ciigreenpro.com/ecolabelled-products/manufacturer",
+  "cert-bifma-level": "https://level.bifma.org/?brand-name=Durian",
+  "cert-griha": "https://grihaindia.org/node/928?all=1",
+  "cert-aiota": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
+  "cert-greenco-silver": "https://ciigreenpro.com/ecolabelled-products/manufacturer",
+  "cert-fsc-pefc": "https://www.steelcase.com/asia-en/people-planet/",
+  "sust-indoor-air": "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
+  "sust-green-building-credits": "https://grihaindia.org/node/928?all=1",
+  "sust-responsible-wood": "https://www.steelcase.com/asia-en/people-planet/",
+  "sust-modular-longevity": "https://www.steelcase.com/asia-en/people-planet/",
+  "tl-ai-floorplates": "https://www.steelcase.com/asia-en/insights-research/",
+  "tl-multishift-gcc": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
+  "tl-acoustic-wellbeing": "https://www.steelcase.com/asia-en/insights-research/",
+  "tl-procurement-governance": "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
+  "leg-manufacturing-scale": "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
+  "leg-execution-reliability": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
+  "leg-institutional-trust": "https://www.steelcase.com/asia-en/insights-research/"
+};
+
 const TOPIC_CATALOG = {
   Certifications: [
-    { key: "cert-bifma-compliant", label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)", fallbackUrl: "https://compliant.bifma.org/?brand-name=DURIAN" },
-    { key: "cert-greenguard-gold", label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)", fallbackUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian" },
-    { key: "cert-greenpro", label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)", fallbackUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer" },
-    { key: "cert-bifma-level", label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)", fallbackUrl: "https://level.bifma.org/?brand-name=Durian" },
-    { key: "cert-griha", label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)", fallbackUrl: "https://grihaindia.org/node/928?all=1" },
-    { key: "cert-aiota", label: "AIOTA Office Furniture Certification (occupational therapy ergonomic alignment for posture and comfort)", fallbackUrl: "https://www.afcindia.in/blog" },
-    { key: "cert-greenco-silver", label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)", fallbackUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer" },
-    { key: "cert-fsc-pefc", label: "FSC (FSC-C095259) & PEFC Chain-of-Custody (traceable, responsibly sourced timber and wood panels)", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" }
+    { key: "cert-bifma-compliant", certBadge: "BIFMA Compliant", label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)" },
+    { key: "cert-greenguard-gold", certBadge: "GREENGUARD Gold", label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)" },
+    { key: "cert-greenpro", certBadge: "CII GreenPro", label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)" },
+    { key: "cert-bifma-level", certBadge: "BIFMA LEVEL", label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)" },
+    { key: "cert-griha", certBadge: "GRIHA V 2019", label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)" },
+    { key: "cert-aiota", certBadge: "AIOTA Certified", label: "AIOTA Office Furniture Certification (occupational therapy ergonomic alignment for posture and comfort)" },
+    { key: "cert-greenco-silver", certBadge: "CII GreenCo Silver", label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)" },
+    { key: "cert-fsc-pefc", certBadge: "FSC & PEFC", label: "FSC (FSC-C095259) & PEFC Chain-of-Custody (traceable, responsibly sourced timber and wood panels)" }
   ],
   Sustainability: [
-    { key: "sust-indoor-air", label: "Low-VOC Indoor Air Quality in Air-Conditioned Corporate Offices", fallbackUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian" },
-    { key: "sust-green-building-credits", label: "How Verified Ecolabelled Furniture Simplifies GRIHA & IGBC Green Building Fit-Outs", fallbackUrl: "https://grihaindia.org/node/928?all=1" },
-    { key: "sust-responsible-wood", label: "Chain-of-Custody Timber Sourcing (FSC & PEFC) in Commercial Interiors", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" },
-    { key: "sust-modular-longevity", label: "Extending Furniture Lifecycles Through Modular Reconfiguration & Structural Durability", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" }
+    { key: "sust-indoor-air", certBadge: "GREENGUARD Gold", label: "Low-VOC Indoor Air Quality in Air-Conditioned Corporate Offices" },
+    { key: "sust-green-building-credits", certBadge: "GRIHA V 2019", label: "How Verified Ecolabelled Furniture Simplifies GRIHA & IGBC Green Building Fit-Outs" },
+    { key: "sust-responsible-wood", certBadge: "FSC & PEFC", label: "Chain-of-Custody Timber Sourcing (FSC & PEFC) in Commercial Interiors" },
+    { key: "sust-modular-longevity", certBadge: "CII GreenPro", label: "Extending Furniture Lifecycles Through Modular Reconfiguration & Structural Durability" }
   ],
   "Thought Leadership": [
-    { key: "tl-ai-floorplates", label: "How AI-Augmented Work Is Changing Office Space Variety & Privacy Needs in India", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" },
-    { key: "tl-multishift-gcc", label: "Designing 24/7 GCC & IT Operations Floorplates for Round-the-Clock Durability & Shift Handovers", fallbackUrl: "https://www.afcindia.in/blog" },
-    { key: "tl-acoustic-wellbeing", label: "Why Acoustic Zoning Matters More Than Open Desk Density for Cognitive Focus", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" },
-    { key: "tl-procurement-governance", label: "Moving Beyond Price-Per-Seat: Lifecycle Cost & Compliance Governance in Enterprise Fit-Outs", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" }
+    { key: "tl-ai-floorplates", certBadge: "WORKPLACE INSIGHTS", label: "How AI-Augmented Work Is Changing Office Space Variety & Privacy Needs in India" },
+    { key: "tl-multishift-gcc", certBadge: "GCC WORKPLACES", label: "Designing 24/7 GCC & IT Operations Floorplates for Round-the-Clock Durability & Shift Handovers" },
+    { key: "tl-acoustic-wellbeing", certBadge: "ACOUSTIC ZONING", label: "Why Acoustic Zoning Matters More Than Open Desk Density for Cognitive Focus" },
+    { key: "tl-procurement-governance", certBadge: "PROCUREMENT STRATEGY", label: "Moving Beyond Price-Per-Seat: Lifecycle Cost & Compliance Governance in Enterprise Fit-Outs" }
   ],
   Legacy: [
-    { key: "leg-manufacturing-scale", label: "Why Domestic Manufacturing Scale & Quality Control Matter for Pan-India Enterprise Rollouts", fallbackUrl: "https://www.afcindia.in/" },
-    { key: "leg-execution-reliability", label: "End-to-End Workspace Execution: From 3D Space Planning to On-Time Site Installation", fallbackUrl: "https://www.afcindia.in/blog" },
-    { key: "leg-institutional-trust", label: "Supporting India's Banks, IT Campuses & GCCs with Long-Term After-Sales Infrastructure", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" }
+    { key: "leg-manufacturing-scale", certBadge: "DURIAN LEGACY", label: "Why Domestic Manufacturing Scale & Quality Control Matter for Pan-India Enterprise Rollouts" },
+    { key: "leg-execution-reliability", certBadge: "TURNKEY EXECUTION", label: "End-to-End Workspace Execution: From Space Planning to On-Time Site Installation" },
+    { key: "leg-institutional-trust", certBadge: "ENTERPRISE TRUST", label: "Supporting India's Banks, IT Campuses & GCCs with Long-Term After-Sales Infrastructure" }
   ]
 };
 
@@ -55,9 +77,11 @@ const POST_RESPONSE_SCHEMA = {
     heading: { type: "STRING" },
     body: { type: "STRING" },
     hashtags: { type: "STRING" },
+    creativeHeroHeadline: { type: "STRING" },
+    creativeBadgeTitle: { type: "STRING" },
     creativeSubtext: { type: "STRING" }
   },
-  required: ["heading", "body", "hashtags", "creativeSubtext"]
+  required: ["heading", "body", "hashtags", "creativeHeroHeadline", "creativeBadgeTitle", "creativeSubtext"]
 };
 
 const CHECK_RESPONSE_SCHEMA = {
@@ -116,6 +140,33 @@ function formatHashtags(rawTags) {
     unique.unshift("#DurianWorkspaces");
   }
   return unique.slice(0, 5).join(" ");
+}
+
+function isExactArticleOrDeepUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!/^https?:$/i.test(parsed.protocol)) return false;
+    const pathParts = parsed.pathname.split("/").filter(Boolean);
+    if (pathParts.length === 0) return false;
+    if (pathParts.length === 1 && pathParts[0].toLowerCase() === "blog") return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function resolveExactSourceUrl(sources = [], topic = {}) {
+  const exactMatch = (sources || []).find(s => isExactArticleOrDeepUrl(s.url));
+  if (exactMatch) {
+    return {
+      url: exactMatch.url,
+      title: exactMatch.title || topic.label || "Researched Reference"
+    };
+  }
+  return {
+    url: EXACT_FALLBACK_URLS[topic.key] || "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
+    title: topic.label || "Researched Reference"
+  };
 }
 
 function isTooSimilar(candidateHeading, existingPosts) {
@@ -204,7 +255,6 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
   return null;
 }
 
-// Gate 1: Compliance, Zero Product Spotlight without Product Data & Zero Competitor/Unverified Claims
 async function checkPass1Compliance(draft, pillar, knowledge) {
   const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
   const hasProducts = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
@@ -236,16 +286,15 @@ async function checkPass1Compliance(draft, pillar, knowledge) {
   return res?.parsed || { passed: true, reason: "OK" };
 }
 
-// Gate 2: Single-Topic Clarity (No "Khichdi" Multi-Cert Dump) & Anti-Duplication
 async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existingPosts) {
   if (isTooSimilar(draft.heading, existingPosts)) {
     return { passed: false, reason: "Heading is too similar to an existing post." };
   }
   const res = await callGemini(
     [
-      "CHECK 2 OF 3 (Single-Focus & No-Khichdi Gate): Verify this post covers ONE clear angle/certification cleanly.",
+      "CHECK 2 OF 3 (Single-Focus & Crisp Editorial Length Gate): Verify this post covers ONE clear angle/certification cleanly.",
       `Assigned topic: "${topicLabel}".`,
-      "Fail if it bundles multiple unrelated certifications or lists into one post instead of explaining one focus clearly.",
+      "Fail if it bundles multiple unrelated certifications ('khichdi') or writes bloated, long-winded paragraphs.",
       JSON.stringify(draft)
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
@@ -253,15 +302,14 @@ async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existing
   return res?.parsed || { passed: true, reason: "OK" };
 }
 
-// Gate 3: Pillar Fit & Social Readability
 async function checkPass3PillarFit(draft, pillar) {
-  if (draft.body.length < 400 || draft.body.length > 1950) {
-    return { passed: false, reason: "Post body length is outside ideal LinkedIn range." };
+  if (draft.body.length < 320 || draft.body.length > 1150) {
+    return { passed: false, reason: `Body length (${draft.body.length} chars) must stay concise (320-1150 chars) like a crisp LinkedIn post.` };
   }
   const res = await callGemini(
     [
-      "CHECK 3 OF 3 (Pillar Fit & Structure Gate): Verify the post genuinely belongs under pillar:",
-      `"${pillar}" and reads cleanly with short paragraphs and a clear takeaway.`,
+      "CHECK 3 OF 3 (Pillar Fit & Rhythm Gate): Verify the post belongs under pillar:",
+      `"${pillar}" and uses short 1-2 sentence paragraphs with a sharp closing question.`,
       JSON.stringify(draft)
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
@@ -283,7 +331,6 @@ async function checkPass3PillarFit(draft, pillar) {
     ? ALL_FIVE_PILLARS
     : ALL_FIVE_PILLARS.filter(p => p !== "Product Spotlight");
 
-  // Filter out any unapproved Product Spotlight posts if no product data exists yet
   const cleanExisting = hasProductData
     ? existing
     : existing.filter(p => p.pillar !== "Product Spotlight");
@@ -309,11 +356,11 @@ async function checkPass3PillarFit(draft, pillar) {
         const scoreA = recentKeys.indexOf(a.key) === -1 ? 9999 : recentKeys.indexOf(a.key);
         const scoreB = recentKeys.indexOf(b.key) === -1 ? 9999 : recentKeys.indexOf(b.key);
         return scoreB - scoreA;
-      })[0] || { key: `${pillar.toLowerCase()}-general`, label: pillar, fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" };
+      })[0] || { key: `${pillar.toLowerCase()}-general`, certBadge: pillar, label: pillar };
 
     const recentHeadings = combinedHistory.slice(0, 35).map(p => `- ${p.heading}`).join("\n");
     const refUrls = Array.isArray(knowledge.referenceResearchUrls) && knowledge.referenceResearchUrls.length > 0
-      ? `Reference sites to inspect for framing & insights (never name competitor brands): ${knowledge.referenceResearchUrls.join(", ")}.`
+      ? `Reference pages to inspect for framing & insights (never name competitor brands): ${knowledge.referenceResearchUrls.join(", ")}.`
       : "";
 
     console.log(`[${i + 1}/${pillarsToGenerate.length}] Researching [${pillar}] -> ${topic.key}...`);
@@ -321,28 +368,32 @@ async function checkPass3PillarFit(draft, pillar) {
       [
         `Search commercial interior websites, standards bodies, and LinkedIn style B2B posts about: "${topic.label}".`,
         refUrls,
-        "Summarize how industry pages and LinkedIn posts explain this topic clearly in 4 short points. Do NOT include competitor brand names or product millimeter specs."
+        "Summarize the core insight in 3 short points. Do NOT include competitor brand names or product millimeter specs."
       ].join("\n"),
       { useSearch: true, temperature: 0.3 }
     );
 
     const webBrief = researchResult?.text || "Focus on practical workspace outcomes and verified standards.";
-    const primarySource = researchResult?.sources?.[0]?.url || topic.fallbackUrl || "https://www.steelcase.com/asia-en/insights-research/";
-    const primarySourceTitle = researchResult?.sources?.[0]?.title || `${pillar} Research Reference`;
+    const resolvedSource = resolveExactSourceUrl(researchResult?.sources, topic);
 
     let feedbackNotes = "";
     let approvedPost = null;
 
     for (let attempt = 1; attempt <= 2; attempt++) {
       const writePrompt = [
-        "You are the B2B LinkedIn content strategist for Durian Workspaces (commercial office furniture & workspaces in India).",
-        `Write 1 original LinkedIn post strictly for pillar "${pillar}" focusing ONLY on: "${topic.label}".`,
-        "RULES:",
-        "1. ONE FOCUS PER POST: Do not mix multiple certifications or unrelated topics ('no khichdi').",
-        "2. ZERO COMPETITOR NAMES & NO INVENTED SPECS: Never name competitors or claim unverified ISO/BIS/SEFA/ZED/Sedex credentials.",
-        "3. CLEAN FORMATTING: Short readable paragraphs, structured bullets if helpful, and a closing B2B question.",
+        "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
+        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" focusing ONLY on: "${topic.label}".`,
+        "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
+        `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
+        "STRICT RULES:",
+        "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
+        "2. ONE FOCUS PER POST: Do not mix multiple certifications or unrelated topics ('no khichdi').",
+        "3. ZERO COMPETITOR NAMES & NO INVENTED SPECS: Never name competitors or claim unverified ISO/BIS/SEFA/ZED/Sedex credentials.",
         "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
-        "5. CREATIVE SUBTEXT: Provide a concise 1-2 sentence takeaway (max 160 chars) for a 1:1 social graphic.",
+        "5. CAMPAIGN CREATIVE FIELDS:",
+        "   - creativeHeroHeadline: Short 4-7 word poster headline (e.g., 'Designed for Better Indoor Air.').",
+        "   - creativeBadgeTitle: Short badge title (e.g., 'GREENGUARD Gold Certified').",
+        "   - creativeSubtext: Crisp 1-sentence subtext (max 115 chars) for the creative poster.",
         "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
         feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
         "Live Web Research:\n" + webBrief,
@@ -364,10 +415,11 @@ async function checkPass3PillarFit(draft, pillar) {
         heading: sanitizeBrandCopy(draftRaw.heading),
         body: sanitizeBrandCopy(draftRaw.body),
         hashtags: formatHashtags(sanitizeBrandCopy(draftRaw.hashtags)),
-        creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.slice(0, 150))
+        creativeHeroHeadline: sanitizeBrandCopy(draftRaw.creativeHeroHeadline || draftRaw.heading),
+        creativeBadgeTitle: sanitizeBrandCopy(draftRaw.creativeBadgeTitle || topic.certBadge || pillar),
+        creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
       };
 
-      // Triple-check before categorizing and saving
       const c1 = await checkPass1Compliance(candidate, pillar, knowledge);
       if (!c1.passed) {
         feedbackNotes = `Check 1 failed: ${c1.reason}`;
@@ -393,8 +445,9 @@ async function checkPass3PillarFit(draft, pillar) {
       approvedPost = {
         id: `dw-${Date.now()}-${i}`,
         topicKey: topic.key,
-        sourceUrl: primarySource,
-        sourceTitle: primarySourceTitle,
+        certBadge: topic.certBadge || pillar,
+        sourceUrl: resolvedSource.url,
+        sourceTitle: resolvedSource.title,
         checkedTimes: 3,
         ...candidate,
         ...stamps
