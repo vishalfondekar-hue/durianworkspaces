@@ -4,7 +4,7 @@ const path = require("path");
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 
 const FROZEN_PILLARS = [
   "Product Spotlight",
@@ -57,62 +57,44 @@ function extractJsonObject(rawText) {
   }
 }
 
-async function researchWeb(pillar) {
-  const prompt = [
-    PILLAR_RESEARCH_QUERIES[pillar],
-    "Return 4 concise, factual bullet points from live web search results with source names. Do not invent facts."
-  ].join("\n");
-
+async function callGemini(prompt, useSearch = false, useJsonMode = false) {
   for (const model of GEMINI_MODELS) {
     try {
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: useSearch ? 0.3 : 0.7,
+          ...(useJsonMode ? { responseMimeType: "application/json" } : {})
+        }
+      };
+      if (useSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.3 }
-          })
+          body: JSON.stringify(payload)
         }
       );
-      if (!res.ok) continue;
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        console.warn(`Model ${model} returned ${res.status}: ${errBody.slice(0, 200)}`);
+        continue;
+      }
+
       const data = await res.json();
       const text = data?.candidates?.[0]?.content?.parts
         ?.map(p => p.text || "")
         .join("\n")
         .trim();
-      if (text && text.length > 60) return text;
-    } catch (_) {}
-  }
-  return "Focus on verified buyer priorities in commercial workspaces, ergonomic design, indoor air quality, and sustainable procurement.";
-}
-
-async function generatePostJson(prompt) {
-  for (const model of GEMINI_MODELS) {
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-          })
-        }
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts
-        ?.map(p => p.text || "")
-        .join("\n");
-      const parsed = extractJsonObject(text);
-      if (parsed && parsed.heading && parsed.body && parsed.hashtags) {
-        return parsed;
-      }
-    } catch (_) {}
+      if (text) return text;
+    } catch (err) {
+      console.warn(`Model ${model} request error: ${err.message}`);
+    }
   }
   return null;
 }
@@ -133,9 +115,20 @@ async function generatePostJson(prompt) {
 
   const recentHeadings = existing.slice(0, 25).map(p => `- ${p.heading}`).join("\n");
   console.log(`Researching web for pillar: ${nextPillar}...`);
-  const webBrief = await researchWeb(nextPillar);
 
-  const prompt = [
+  const researchText = await callGemini(
+    [
+      PILLAR_RESEARCH_QUERIES[nextPillar],
+      "Return 4 concise, factual bullet points from live web search results with source names. Do not invent facts."
+    ].join("\n"),
+    true,
+    false
+  );
+  const webBrief = researchText && researchText.length > 50
+    ? researchText
+    : "Focus on verified buyer priorities in commercial workspaces, ergonomic design, indoor air quality, and sustainable procurement.";
+
+  const writePrompt = [
     "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
     `Write 1 original, clean, AEO- and GEO-friendly LinkedIn post strictly for the pillar: "${nextPillar}".`,
     "RULES:",
@@ -143,15 +136,17 @@ async function generatePostJson(prompt) {
     "2. Do not treat certification sheets as a product list or invent product specs before a product list is provided.",
     "3. Keep body copy neat, scannable, and well-aligned with short paragraphs and clean bullets.",
     "4. Do not repeat any of the Recent Headings below.",
-    "Return ONLY valid JSON with keys: pillar, heading, body, hashtags.",
+    "Return ONLY a single raw JSON object with keys: pillar, heading, body, hashtags (no markdown fences, no extra text).",
     "Live Web Research Brief:\n" + webBrief,
     "Brand Knowledge JSON:\n" + JSON.stringify(knowledge),
     "Recent Headings to Avoid:\n" + recentHeadings
   ].join("\n\n");
 
-  const generated = await generatePostJson(prompt);
-  if (!generated) {
-    console.error("ERROR: Failed to generate valid post JSON from Gemini.");
+  const rawPost = await callGemini(writePrompt, false, true);
+  const generated = extractJsonObject(rawPost);
+
+  if (!generated || !generated.heading || !generated.body || !generated.hashtags) {
+    console.error("ERROR: Failed to generate valid post JSON from Gemini.", rawPost || "(empty response)");
     process.exit(1);
   }
 
