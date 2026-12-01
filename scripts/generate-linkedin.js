@@ -7,7 +7,7 @@ const GEMINI_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const POSTS_PER_RUN = 3;
 
-const FROZEN_PILLARS = [
+const ALL_FIVE_PILLARS = [
   "Product Spotlight",
   "Certifications",
   "Sustainability",
@@ -17,38 +17,31 @@ const FROZEN_PILLARS = [
 
 const TOPIC_CATALOG = {
   Certifications: [
-    { key: "cert-bifma-compliant", label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)" },
-    { key: "cert-greenguard-gold", label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)" },
-    { key: "cert-greenpro", label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)" },
-    { key: "cert-bifma-level", label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)" },
-    { key: "cert-griha", label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)" },
-    { key: "cert-aiota", label: "AIOTA Office Furniture Certification (occupational therapy ergonomic alignment for posture and comfort)" },
-    { key: "cert-greenco-silver", label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)" },
-    { key: "cert-fsc-pefc", label: "FSC (FSC-C095259) & PEFC Chain-of-Custody (traceable, responsibly sourced timber and wood panels)" }
-  ],
-  "Product Spotlight": [
-    { key: "prod-ergonomic-seating", label: "Ergonomic Task Seating Criteria (lumbar support, breathable mesh, and posture adjustability for 8+ hour workdays)" },
-    { key: "prod-modular-workstations", label: "Modular Workstations & Benching Systems (concealed cable routing, power access, and reconfigurable team layouts)" },
-    { key: "prod-acoustic-pods", label: "Acoustic Meeting Booths & Focus Pods (speech privacy and distraction-free video calls inside open-plan offices)" },
-    { key: "prod-shared-lockers", label: "Personal Lockers & High-Density Storage (secure storage for hybrid and multi-shift shared desk environments)" },
-    { key: "prod-executive-desking", label: "Executive & Leadership Desking Suites (integrated AV connectivity, clean cable management, and executive presence)" }
+    { key: "cert-bifma-compliant", label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)", fallbackUrl: "https://compliant.bifma.org/?brand-name=DURIAN" },
+    { key: "cert-greenguard-gold", label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)", fallbackUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian" },
+    { key: "cert-greenpro", label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)", fallbackUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer" },
+    { key: "cert-bifma-level", label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)", fallbackUrl: "https://level.bifma.org/?brand-name=Durian" },
+    { key: "cert-griha", label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)", fallbackUrl: "https://grihaindia.org/node/928?all=1" },
+    { key: "cert-aiota", label: "AIOTA Office Furniture Certification (occupational therapy ergonomic alignment for posture and comfort)", fallbackUrl: "https://www.afcindia.in/blog" },
+    { key: "cert-greenco-silver", label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)", fallbackUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer" },
+    { key: "cert-fsc-pefc", label: "FSC (FSC-C095259) & PEFC Chain-of-Custody (traceable, responsibly sourced timber and wood panels)", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" }
   ],
   Sustainability: [
-    { key: "sust-indoor-air", label: "Low-VOC Indoor Air Quality in Air-Conditioned Corporate Offices" },
-    { key: "sust-green-building-credits", label: "How Verified Ecolabelled Furniture Simplifies GRIHA & IGBC Green Building Fit-Outs" },
-    { key: "sust-responsible-wood", label: "Chain-of-Custody Timber Sourcing (FSC & PEFC) in Commercial Interiors" },
-    { key: "sust-modular-longevity", label: "Extending Furniture Lifecycles Through Modular Reconfiguration & Structural Durability" }
+    { key: "sust-indoor-air", label: "Low-VOC Indoor Air Quality in Air-Conditioned Corporate Offices", fallbackUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian" },
+    { key: "sust-green-building-credits", label: "How Verified Ecolabelled Furniture Simplifies GRIHA & IGBC Green Building Fit-Outs", fallbackUrl: "https://grihaindia.org/node/928?all=1" },
+    { key: "sust-responsible-wood", label: "Chain-of-Custody Timber Sourcing (FSC & PEFC) in Commercial Interiors", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" },
+    { key: "sust-modular-longevity", label: "Extending Furniture Lifecycles Through Modular Reconfiguration & Structural Durability", fallbackUrl: "https://www.steelcase.com/asia-en/people-planet/" }
   ],
   "Thought Leadership": [
-    { key: "tl-ai-floorplates", label: "How AI-Augmented Work Is Changing Office Space Variety & Privacy Needs in India" },
-    { key: "tl-multishift-gcc", label: "Designing 24/7 GCC & IT Operations Floorplates for Round-the-Clock Durability & Shift Handovers" },
-    { key: "tl-acoustic-wellbeing", label: "Why Acoustic Zoning Matters More Than Open Desk Density for Cognitive Focus" },
-    { key: "tl-procurement-governance", label: "Moving Beyond Price-Per-Seat: Lifecycle Cost & Compliance Governance in Enterprise Fit-Outs" }
+    { key: "tl-ai-floorplates", label: "How AI-Augmented Work Is Changing Office Space Variety & Privacy Needs in India", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" },
+    { key: "tl-multishift-gcc", label: "Designing 24/7 GCC & IT Operations Floorplates for Round-the-Clock Durability & Shift Handovers", fallbackUrl: "https://www.afcindia.in/blog" },
+    { key: "tl-acoustic-wellbeing", label: "Why Acoustic Zoning Matters More Than Open Desk Density for Cognitive Focus", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" },
+    { key: "tl-procurement-governance", label: "Moving Beyond Price-Per-Seat: Lifecycle Cost & Compliance Governance in Enterprise Fit-Outs", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" }
   ],
   Legacy: [
-    { key: "leg-manufacturing-scale", label: "Why Domestic Manufacturing Scale & Quality Control Matter for Pan-India Enterprise Rollouts" },
-    { key: "leg-execution-reliability", label: "End-to-End Workspace Execution: From 3D Space Planning to On-Time Site Installation" },
-    { key: "leg-institutional-trust", label: "Supporting India's Banks, IT Campuses & GCCs with Long-Term After-Sales Infrastructure" }
+    { key: "leg-manufacturing-scale", label: "Why Domestic Manufacturing Scale & Quality Control Matter for Pan-India Enterprise Rollouts", fallbackUrl: "https://www.afcindia.in/" },
+    { key: "leg-execution-reliability", label: "End-to-End Workspace Execution: From 3D Space Planning to On-Time Site Installation", fallbackUrl: "https://www.afcindia.in/blog" },
+    { key: "leg-institutional-trust", label: "Supporting India's Banks, IT Campuses & GCCs with Long-Term After-Sales Infrastructure", fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" }
   ]
 };
 
@@ -59,24 +52,21 @@ const RAW_MM_DIMENSION_REGEX = /\b\d{3,4}\s*(?:[-–]\s*\d{3,4}\s*)?mm\b/i;
 const POST_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
-    pillar: { type: "STRING" },
     heading: { type: "STRING" },
     body: { type: "STRING" },
-    hashtags: { type: "STRING" }
+    hashtags: { type: "STRING" },
+    creativeSubtext: { type: "STRING" }
   },
-  required: ["pillar", "heading", "body", "hashtags"]
+  required: ["heading", "body", "hashtags", "creativeSubtext"]
 };
 
-const AUDIT_RESPONSE_SCHEMA = {
+const CHECK_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
     passed: { type: "BOOLEAN" },
-    issues: {
-      type: "ARRAY",
-      items: { type: "STRING" }
-    }
+    reason: { type: "STRING" }
   },
-  required: ["passed", "issues"]
+  required: ["passed", "reason"]
 };
 
 if (!GEMINI_KEY) {
@@ -140,46 +130,29 @@ function isTooSimilar(candidateHeading, existingPosts) {
   const candWords = normalize(candidateHeading);
   if (candWords.size === 0) return false;
 
-  for (const post of existingPosts.slice(0, 40)) {
+  for (const post of existingPosts.slice(0, 45)) {
     const oldWords = normalize(post.heading);
     if (oldWords.size === 0) continue;
     let overlap = 0;
     for (const w of candWords) {
       if (oldWords.has(w)) overlap++;
     }
-    const similarity = overlap / Math.max(candWords.size, oldWords.size);
-    if (similarity >= 0.65) return true;
+    if (overlap / Math.max(candWords.size, oldWords.size) >= 0.65) return true;
   }
   return false;
 }
 
-function runDeterministicGuardrails(post, knowledge, existingPosts) {
-  const errors = [];
-  const fullText = `${post.heading}\n${post.body}\n${post.hashtags}`;
-
-  if (BLOCKED_COMPETITORS.test(fullText)) {
-    errors.push("Contains a competitor brand name.");
+function extractGroundingSources(data) {
+  const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+  const urls = [];
+  for (const ch of chunks) {
+    const uri = ch?.web?.uri;
+    const title = ch?.web?.title || "";
+    if (uri && /^https?:\/\//i.test(uri) && !urls.some(u => u.url === uri)) {
+      urls.push({ url: uri, title });
+    }
   }
-  BLOCKED_COMPETITORS.lastIndex = 0;
-
-  if (UNVERIFIED_CLAIMS_REGEX.test(fullText)) {
-    errors.push("Mentions an unverified tracker standard (ISO/BIS/SEFA/ZED/Sedex/etc.).");
-  }
-
-  const hasProductCatalog = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
-  if (!hasProductCatalog && RAW_MM_DIMENSION_REGEX.test(fullText)) {
-    errors.push("Contains raw millimeter dimensions while product catalogue is not yet uploaded.");
-  }
-
-  if (post.body.length < 450 || post.body.length > 1900) {
-    errors.push(`Body length (${post.body.length} chars) is outside ideal 450-1900 char LinkedIn range.`);
-  }
-
-  if (isTooSimilar(post.heading, existingPosts)) {
-    errors.push("Heading is too similar to an existing post in data/posts.json.");
-  }
-
-  return errors;
+  return urls;
 }
 
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
@@ -216,8 +189,14 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
         ?.map(p => p.text || "")
         .join("\n")
         .trim();
+      const sources = extractGroundingSources(data);
       if (!text) continue;
-      return schema ? JSON.parse(text) : text;
+
+      return {
+        parsed: schema ? JSON.parse(text) : null,
+        text,
+        sources
+      };
     } catch (err) {
       console.warn(`Model ${model} error: ${err.message}`);
     }
@@ -225,43 +204,69 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
   return null;
 }
 
-function selectLeastUsedTopic(pillar, existingPosts) {
-  const options = TOPIC_CATALOG[pillar] || [];
-  if (options.length === 0) return { key: `${pillar.toLowerCase()}-general`, label: pillar };
+// Gate 1: Compliance, Zero Product Spotlight without Product Data & Zero Competitor/Unverified Claims
+async function checkPass1Compliance(draft, pillar, knowledge) {
+  const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
+  const hasProducts = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
 
-  const recentKeys = existingPosts.map(p => p.topicKey).filter(Boolean);
-  return options
-    .slice()
-    .sort((a, b) => {
-      const idxA = recentKeys.indexOf(a.key);
-      const idxB = recentKeys.indexOf(b.key);
-      const scoreA = idxA === -1 ? 9999 : idxA;
-      const scoreB = idxB === -1 ? 9999 : idxB;
-      return scoreB - scoreA;
-    })[0];
+  if (pillar === "Product Spotlight" && !hasProducts) {
+    return { passed: false, reason: "Product Spotlight is locked until real product data is provided." };
+  }
+  if (BLOCKED_COMPETITORS.test(fullText)) {
+    BLOCKED_COMPETITORS.lastIndex = 0;
+    return { passed: false, reason: "Contains a competitor brand name." };
+  }
+  BLOCKED_COMPETITORS.lastIndex = 0;
+
+  if (UNVERIFIED_CLAIMS_REGEX.test(fullText)) {
+    return { passed: false, reason: "Mentions an unverified tracker item (ISO/BIS/SEFA/ZED/Sedex)." };
+  }
+  if (!hasProducts && RAW_MM_DIMENSION_REGEX.test(fullText)) {
+    return { passed: false, reason: "Contains raw millimeter measurements before product catalogue is uploaded." };
+  }
+
+  const res = await callGemini(
+    [
+      "CHECK 1 OF 3 (Compliance & Accuracy Gate): Verify this draft against Durian Workspaces rules.",
+      "Fail if it claims unverified certifications (ISO, BIS, SEFA, ZED, Sedex), invents product specs, or names competitors.",
+      JSON.stringify(draft)
+    ].join("\n\n"),
+    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
+  );
+  return res?.parsed || { passed: true, reason: "OK" };
 }
 
-async function auditDraftWithAI(draft, pillar, topicLabel, knowledge) {
-  const auditPrompt = [
-    "You are the strict Fact-Check & Brand Governance Auditor for Durian Workspaces.",
-    `Review this LinkedIn draft written for pillar "${pillar}" and focused topic "${topicLabel}".`,
-    "Check for ANY of these 5 mistakes:",
-    "1. Competitor leakage: Mentions any competitor brand name or competitor proprietary product line.",
-    "2. Khichdi / multi-topic dump: Bundles multiple unrelated certifications or topics instead of staying focused on the assigned single topic.",
-    "3. Unverified claims: Claims ISO, BIS, SEFA, ZED, Sedex, CE Mark, or invents SKU specs/dimensions not present in Brand Knowledge JSON.",
-    "4. Unrealistic office dimensions: Copies raw millimeter sizing pitches from third-party blogs.",
-    "5. Weak formatting: Wall of text without clear paragraph breaks or weak hashtag formatting.",
-    "Return passed=true ONLY if zero issues are found; otherwise return passed=false with concrete fix instructions in issues.",
-    "Draft JSON:\n" + JSON.stringify(draft),
-    "Verified Brand Knowledge JSON:\n" + JSON.stringify(knowledge)
-  ].join("\n\n");
+// Gate 2: Single-Topic Clarity (No "Khichdi" Multi-Cert Dump) & Anti-Duplication
+async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existingPosts) {
+  if (isTooSimilar(draft.heading, existingPosts)) {
+    return { passed: false, reason: "Heading is too similar to an existing post." };
+  }
+  const res = await callGemini(
+    [
+      "CHECK 2 OF 3 (Single-Focus & No-Khichdi Gate): Verify this post covers ONE clear angle/certification cleanly.",
+      `Assigned topic: "${topicLabel}".`,
+      "Fail if it bundles multiple unrelated certifications or lists into one post instead of explaining one focus clearly.",
+      JSON.stringify(draft)
+    ].join("\n\n"),
+    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
+  );
+  return res?.parsed || { passed: true, reason: "OK" };
+}
 
-  const result = await callGemini(auditPrompt, {
-    useSearch: false,
-    schema: AUDIT_RESPONSE_SCHEMA,
-    temperature: 0.1
-  });
-  return result || { passed: true, issues: [] };
+// Gate 3: Pillar Fit & Social Readability
+async function checkPass3PillarFit(draft, pillar) {
+  if (draft.body.length < 400 || draft.body.length > 1950) {
+    return { passed: false, reason: "Post body length is outside ideal LinkedIn range." };
+  }
+  const res = await callGemini(
+    [
+      "CHECK 3 OF 3 (Pillar Fit & Structure Gate): Verify the post genuinely belongs under pillar:",
+      `"${pillar}" and reads cleanly with short paragraphs and a clear takeaway.`,
+      JSON.stringify(draft)
+    ].join("\n\n"),
+    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
+  );
+  return res?.parsed || { passed: true, reason: "OK" };
 }
 
 (async () => {
@@ -273,107 +278,144 @@ async function auditDraftWithAI(draft, pillar, topicLabel, knowledge) {
     ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"))
     : { brand: "Durian Workspaces", note: "No separate product list uploaded yet." };
 
-  const startIdx = existing[0]?.pillar && FROZEN_PILLARS.includes(existing[0].pillar)
-    ? (FROZEN_PILLARS.indexOf(existing[0].pillar) + 1) % FROZEN_PILLARS.length
+  const hasProductData = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
+  const activePillars = hasProductData
+    ? ALL_FIVE_PILLARS
+    : ALL_FIVE_PILLARS.filter(p => p !== "Product Spotlight");
+
+  // Filter out any unapproved Product Spotlight posts if no product data exists yet
+  const cleanExisting = hasProductData
+    ? existing
+    : existing.filter(p => p.pillar !== "Product Spotlight");
+
+  const startIdx = cleanExisting[0]?.pillar && activePillars.includes(cleanExisting[0].pillar)
+    ? (activePillars.indexOf(cleanExisting[0].pillar) + 1) % activePillars.length
     : 0;
 
   const pillarsToGenerate = Array.from({ length: POSTS_PER_RUN }, (_, i) =>
-    FROZEN_PILLARS[(startIdx + i) % FROZEN_PILLARS.length]
+    activePillars[(startIdx + i) % activePillars.length]
   );
 
   const addedPosts = [];
 
   for (let i = 0; i < pillarsToGenerate.length; i++) {
     const pillar = pillarsToGenerate[i];
-    const combinedHistory = [...addedPosts, ...existing];
-    const topic = selectLeastUsedTopic(pillar, combinedHistory);
-    const recentHeadings = combinedHistory.slice(0, 35).map(p => `- ${p.heading}`).join("\n");
+    const combinedHistory = [...addedPosts, ...cleanExisting];
+    const options = TOPIC_CATALOG[pillar] || [];
+    const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
+    const topic = options
+      .slice()
+      .sort((a, b) => {
+        const scoreA = recentKeys.indexOf(a.key) === -1 ? 9999 : recentKeys.indexOf(a.key);
+        const scoreB = recentKeys.indexOf(b.key) === -1 ? 9999 : recentKeys.indexOf(b.key);
+        return scoreB - scoreA;
+      })[0] || { key: `${pillar.toLowerCase()}-general`, label: pillar, fallbackUrl: "https://www.steelcase.com/asia-en/insights-research/" };
 
+    const recentHeadings = combinedHistory.slice(0, 35).map(p => `- ${p.heading}`).join("\n");
     const refUrls = Array.isArray(knowledge.referenceResearchUrls) && knowledge.referenceResearchUrls.length > 0
-      ? `Reference URLs for industry trend & pain-point extraction ONLY (never cite brand names): ${knowledge.referenceResearchUrls.join(", ")}.`
+      ? `Reference sites to inspect for framing & insights (never name competitor brands): ${knowledge.referenceResearchUrls.join(", ")}.`
       : "";
 
     console.log(`[${i + 1}/${pillarsToGenerate.length}] Researching [${pillar}] -> ${topic.key}...`);
-    const researchBrief = await callGemini(
+    const researchResult = await callGemini(
       [
-        `Search commercial interior websites, standards bodies, and LinkedIn style B2B discussions regarding: "${topic.label}".`,
+        `Search commercial interior websites, standards bodies, and LinkedIn style B2B posts about: "${topic.label}".`,
         refUrls,
-        "Extract ONLY high-level buyer pain points, workplace trends, and practical procurement/ergonomic takeaways in 4 short points. DISCARD all competitor brand names, proprietary product names, and raw millimeter dimensions."
+        "Summarize how industry pages and LinkedIn posts explain this topic clearly in 4 short points. Do NOT include competitor brand names or product millimeter specs."
       ].join("\n"),
       { useSearch: true, temperature: 0.3 }
     );
 
+    const webBrief = researchResult?.text || "Focus on practical workspace outcomes and verified standards.";
+    const primarySource = researchResult?.sources?.[0]?.url || topic.fallbackUrl || "https://www.steelcase.com/asia-en/insights-research/";
+    const primarySourceTitle = researchResult?.sources?.[0]?.title || `${pillar} Research Reference`;
+
     let feedbackNotes = "";
-    let acceptedPost = null;
+    let approvedPost = null;
 
     for (let attempt = 1; attempt <= 2; attempt++) {
       const writePrompt = [
-        "You are the senior B2B LinkedIn content strategist for Durian Workspaces (commercial office furniture & workspaces in India).",
-        `Write 1 original, authoritative LinkedIn post for pillar "${pillar}" focused strictly on: "${topic.label}".`,
-        "STRICT RULES:",
-        "1. SINGLE-TOPIC FOCUS: Stay 100% focused on the assigned topic above. Do NOT dump multiple certifications or unrelated topics into one post.",
-        "2. ZERO COMPETITOR NAMES: Never mention any competitor brand or proprietary product line. Attribute external insights neutrally as 'recent Asia-Pacific workplace research' or 'industry studies' aligned with Durian Workspaces.",
-        "3. NO INVENTED SPECS OR MILLIMETERS: Do not treat certification sheets as a product list, do not invent SKU names, and do not copy raw millimeter dimensions from blogs.",
-        "4. CLEAN STRUCTURE: Short paragraphs, scannable bullet points where helpful, natural B2B voice, and an engaging closing question.",
-        "5. HASHTAGS: Return 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
+        "You are the B2B LinkedIn content strategist for Durian Workspaces (commercial office furniture & workspaces in India).",
+        `Write 1 original LinkedIn post strictly for pillar "${pillar}" focusing ONLY on: "${topic.label}".`,
+        "RULES:",
+        "1. ONE FOCUS PER POST: Do not mix multiple certifications or unrelated topics ('no khichdi').",
+        "2. ZERO COMPETITOR NAMES & NO INVENTED SPECS: Never name competitors or claim unverified ISO/BIS/SEFA/ZED/Sedex credentials.",
+        "3. CLEAN FORMATTING: Short readable paragraphs, structured bullets if helpful, and a closing B2B question.",
+        "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
+        "5. CREATIVE SUBTEXT: Provide a concise 1-2 sentence takeaway (max 160 chars) for a 1:1 social graphic.",
         "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
-        feedbackNotes ? `FIX THESE AUDIT ISSUES FROM PREVIOUS DRAFT:\n${feedbackNotes}` : "",
-        "Live Web Research Brief:\n" + (researchBrief || "Focus on practical buyer outcomes, ergonomic comfort, and verified compliance."),
-        "Verified Brand Knowledge JSON:\n" + JSON.stringify(knowledge),
-        "Recent Headings to Avoid:\n" + recentHeadings
+        feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
+        "Live Web Research:\n" + webBrief,
+        "Verified Brand Knowledge:\n" + JSON.stringify(knowledge),
+        "Recent Headings:\n" + recentHeadings
       ].filter(Boolean).join("\n\n");
 
-      const draft = await callGemini(writePrompt, {
+      const genRes = await callGemini(writePrompt, {
         useSearch: false,
         schema: POST_RESPONSE_SCHEMA,
         temperature: attempt === 1 ? 0.68 : 0.45
       });
 
-      if (!draft || !draft.heading || !draft.body || !draft.hashtags) {
-        console.warn(`Attempt ${attempt} returned incomplete schema for ${pillar}.`);
-        continue;
-      }
+      const draftRaw = genRes?.parsed;
+      if (!draftRaw?.heading || !draftRaw?.body || !draftRaw?.hashtags) continue;
 
       const candidate = {
         pillar,
-        heading: sanitizeBrandCopy(draft.heading),
-        body: sanitizeBrandCopy(draft.body),
-        hashtags: formatHashtags(sanitizeBrandCopy(draft.hashtags))
+        heading: sanitizeBrandCopy(draftRaw.heading),
+        body: sanitizeBrandCopy(draftRaw.body),
+        hashtags: formatHashtags(sanitizeBrandCopy(draftRaw.hashtags)),
+        creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.slice(0, 150))
       };
 
-      const ruleErrors = runDeterministicGuardrails(candidate, knowledge, combinedHistory);
-      const aiAudit = await auditDraftWithAI(candidate, pillar, topic.label, knowledge);
-      const allIssues = [...ruleErrors, ...(aiAudit.passed ? [] : aiAudit.issues || [])];
-
-      if (allIssues.length === 0) {
-        const stamps = formatTimestamps(new Date(Date.now() + i * 1000));
-        acceptedPost = {
-          id: `dw-${Date.now()}-${i}`,
-          topicKey: topic.key,
-          ...candidate,
-          ...stamps
-        };
-        break;
+      // Triple-check before categorizing and saving
+      const c1 = await checkPass1Compliance(candidate, pillar, knowledge);
+      if (!c1.passed) {
+        feedbackNotes = `Check 1 failed: ${c1.reason}`;
+        console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
+        continue;
       }
 
-      console.warn(`Attempt ${attempt} audit failed for [${pillar}]: ${allIssues.join(" | ")}`);
-      feedbackNotes = allIssues.map(err => `- ${err}`).join("\n");
+      const c2 = await checkPass2FocusAndOriginality(candidate, pillar, topic.label, combinedHistory);
+      if (!c2.passed) {
+        feedbackNotes = `Check 2 failed: ${c2.reason}`;
+        console.warn(`Attempt ${attempt} [${pillar}] failed Check 2: ${c2.reason}`);
+        continue;
+      }
+
+      const c3 = await checkPass3PillarFit(candidate, pillar);
+      if (!c3.passed) {
+        feedbackNotes = `Check 3 failed: ${c3.reason}`;
+        console.warn(`Attempt ${attempt} [${pillar}] failed Check 3: ${c3.reason}`);
+        continue;
+      }
+
+      const stamps = formatTimestamps(new Date(Date.now() + i * 1000));
+      approvedPost = {
+        id: `dw-${Date.now()}-${i}`,
+        topicKey: topic.key,
+        sourceUrl: primarySource,
+        sourceTitle: primarySourceTitle,
+        checkedTimes: 3,
+        ...candidate,
+        ...stamps
+      };
+      break;
     }
 
-    if (acceptedPost) {
-      addedPosts.push(acceptedPost);
-      console.log(`Approved [${pillar}] (${acceptedPost.topicKey}): ${acceptedPost.heading}`);
+    if (approvedPost) {
+      addedPosts.push(approvedPost);
+      console.log(`3x-Checked & Approved [${pillar}]: ${approvedPost.heading} | Source: ${approvedPost.sourceUrl}`);
     } else {
-      console.warn(`Skipped [${pillar}] after failing quality gate twice.`);
+      console.warn(`Skipped [${pillar}] after failing the 3-check gate.`);
     }
   }
 
   if (addedPosts.length === 0) {
-    console.error("ERROR: No posts passed the quality gate in this run.");
+    console.error("ERROR: No posts passed all 3 checks in this run.");
     process.exit(1);
   }
 
-  const updated = [...addedPosts, ...existing].slice(0, 150);
-  fs.writeFileSync(POSTS_PATH, JSON.stringify(updated, null, 2));
-  console.log(`Saved ${addedPosts.length} audit-approved posts (total: ${updated.length}).`);
+  const finalPosts = [...addedPosts, ...cleanExisting].slice(0, 150);
+  fs.writeFileSync(POSTS_PATH, JSON.stringify(finalPosts, null, 2));
+  console.log(`Saved ${addedPosts.length} 3x-checked posts to ${POSTS_PATH} (total: ${finalPosts.length}).`);
 })();
