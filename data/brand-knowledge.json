@@ -2,8 +2,19 @@
   "brand": "Durian Workspaces",
   "parentCompany": "Durian Industries Ltd.",
   "auditDate": "2026-05-13",
-  "strictComplianceRule": "Use ONLY verified certification counts and confirmed credentials below. Do NOT treat certification audit sheets as a master product list or invent product specifications before a product catalogue is provided.",
+  "strictComplianceRule": "Use ONLY verified certification counts and confirmed credentials below. Do NOT treat certification audit sheets as a product list or invent product specs before a product catalogue is provided. Never mention competitor brand names.",
   "productCatalog": [],
+  "referenceResearchUrls": [
+    "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
+    "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
+    "https://www.steelcase.com/asia-en/insights-research/",
+    "https://www.steelcase.com/asia-en/people-planet/",
+    "https://ciigreenpro.com/ecolabelled-products/manufacturer",
+    "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
+    "https://compliant.bifma.org/?brand-name=DURIAN",
+    "https://level.bifma.org/?brand-name=Durian",
+    "https://grihaindia.org/node/928?all=1"
+  ],
   "verifiedProductCertifications": [
     {
       "name": "CII GreenPro Ecolabel",
@@ -42,7 +53,7 @@
     {
       "name": "CII GreenCo – Silver Rating",
       "status": "Confirmed Yes",
-      "businessMeaning": "Reflects organizational/facility-level environmental sustainability practices."
+      "businessMeaning": "Reflects organizational and facility-level environmental sustainability practices."
     },
     {
       "name": "AIOTA Certification (All India Occupational Therapists' Association – Office Furniture)",
