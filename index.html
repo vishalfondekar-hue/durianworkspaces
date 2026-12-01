@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Durian Workspaces — Editorial LinkedIn Hub Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #ffffff;
+      --ink: #11131a;
+      --muted: #5a5f70;
+      --crimson: #c8102e;
+      --gold: #c89d28;
+      --line: #e2e4ec;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--ink);
+    }
+    .login-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-top: 5px solid var(--gold);
+      padding: 40px 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      color: var(--ink);
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #fafafa;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--crimson);
+      background: #fff;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.18s;
+    }
+    .submit-btn:hover { background: var(--ink); }
+    .err {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #fff1f3;
+      border-left: 3px solid var(--crimson);
+      color: var(--crimson);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="brand-tag">Durian Workspaces &bull; Content Desk</div>
+    <h1>LinkedIn Editorial Hub</h1>
+    <p class="sub">Sign in to access AEO &amp; GEO researched LinkedIn posts across Product Spotlight, Certifications, Sustainability, Thought Leadership, and Legacy.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Desk Email</label>
+        <input type="email" id="email" placeholder="admin@durianworkspaces.in" required />
+      </div>
+      <div class="field">
+        <label for="password">Access Key</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+      <button type="submit" class="submit-btn">Enter Content Hub &rarr;</button>
+      <div class="err" id="errBox">Invalid credentials. Check your Desk Email and Access Key.</div>
+    </form>
+  </div>
+
+  <script>
+    const AUTH_EMAIL = "admin@durianworkspaces.in";
+    const AUTH_PASS = "Durian@2026";
+    const SESSION_KEY = "dw_hub_auth_v1";
+
+    if (localStorage.getItem(SESSION_KEY) === "authenticated") {
+      window.location.replace("/dashboard.html");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value;
+
+      if (email === AUTH_EMAIL && pass === AUTH_PASS) {
+        localStorage.setItem(SESSION_KEY, "authenticated");
+        window.location.href = "/dashboard.html";
+      } else {
+        document.getElementById("errBox").style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
