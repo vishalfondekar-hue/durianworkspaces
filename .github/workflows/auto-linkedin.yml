@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      pillar:
+        description: "Optional Pillar (Thought Leadership, Certifications, Sustainability, Legacy)"
+        required: false
+        default: ""
+      custom_url:
+        description: "Optional specific article/page URL to read"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -20,9 +29,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Generate Hourly Posts with Web Research
+      - name: Generate Hourly Posts with Exact Source Grounding
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_PILLAR: ${{ github.event.inputs.pillar }}
+          CUSTOM_URL: ${{ github.event.inputs.custom_url }}
         run: node scripts/generate-linkedin.js
 
       - name: Commit & Push New Posts
