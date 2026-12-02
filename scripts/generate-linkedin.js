@@ -61,11 +61,15 @@ const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knol
 const UNVERIFIED_CLAIMS_REGEX = /\b(ISO\s*9001|ISO\s*14001|ISO\s*45001|ISO\s*50001|ISO\s*13485|ISO\s*37001|BIS\s*1763\d|SEFA\s*8M|SEFA\s*10|CDSCO|CE\s*Mark|Sedex|ZED\s*Bronze|ZED\s*Gold|India\s*Design\s*Mark|Indoor\s*Advantage\s*Gold)\b/i;
 const RAW_MM_DIMENSION_REGEX = /\b\d{3,4}\s*(?:[-–]\s*\d{3,4}\s*)?mm\b/i;
 
-const GENERIC_HUB_SLUGS = new Set([
+const NON_FINAL_PATH_SLUGS = new Set([
   "blog", "blogs", "news", "insights", "insights-research", "people-planet",
   "research", "resources", "articles", "publications", "products", "catalog",
-  "categories", "category", "en", "asia-en", "in", "topics", "privacy", "design"
+  "categories", "category", "en", "asia-en", "in", "topics", "privacy", "design",
+  "hybrid-work", "wellbeing", "sustainability", "culture", "technology", "tag", "tags", "author"
 ]);
+
+const WORKSPACE_RELEVANT_REGEX = /\b(office|workplace|workspace|ergonomic|chair|desk|workstation|acoustic|privacy|focus|collaborat|hybrid|shift|gcc|posture|sit-stand|height-adjustable|indoor-air|wellbeing|floorplate|meeting|conference|pod|booth|modular|commercial|interior|design|space)\b/i;
+const IRRELEVANT_TOPIC_REGEX = /\b(bedroom|dining-table|wardrobe|mattress|kitchen|hospital-bed|school-uniform|investor-relations|quarterly-results|press-release|award-ceremony|showroom-opening)\b/i;
 
 const POST_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -138,7 +142,7 @@ function formatHashtags(rawTags) {
   return unique.slice(0, 5).join(" ");
 }
 
-function isStrictExactArticleUrl(rawUrl) {
+function isStrictFinalArticleUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
     if (!/^https?:$/i.test(parsed.protocol)) return false;
@@ -148,13 +152,17 @@ function isStrictExactArticleUrl(rawUrl) {
     if (parts.length === 0) return false;
 
     const lastPart = parts[parts.length - 1].toLowerCase();
-    if (GENERIC_HUB_SLUGS.has(lastPart)) return false;
+    if (NON_FINAL_PATH_SLUGS.has(lastPart)) return false;
+    if (IRRELEVANT_TOPIC_REGEX.test(parsed.pathname)) return false;
 
-    const hasDeepArticleSlug = /[a-z0-9]+-[a-z0-9-]+/i.test(lastPart);
-    const hasNumericId = /^\d+$/.test(lastPart);
-    const hasFilterQuery = parsed.search.length > 2;
+    if (parsed.search.length > 2 && /brand-name=|keywords=|node\/\d+/i.test(parsed.href)) {
+      return true;
+    }
 
-    return hasDeepArticleSlug || hasNumericId || hasFilterQuery;
+    const slugWords = lastPart.split("-").filter(Boolean);
+    if (slugWords.length < 3) return false;
+
+    return WORKSPACE_RELEVANT_REGEX.test(lastPart);
   } catch (_) {
     return false;
   }
@@ -177,7 +185,7 @@ function computeSeoGeoScore(post) {
   let geoScore = 0;
   if (/durian workspaces/i.test(body) || /#durianworkspaces/i.test(tags)) geoScore += 15;
   if (/\b(India|Indian|GCC|GCCs|enterprise|workplace|ergonomic|BIFMA|GREENGUARD|GreenPro|GRIHA|AIOTA|FSC|PEFC|GreenCo)\b/i.test(body)) geoScore += 15;
-  if (isStrictExactArticleUrl(sourceUrl)) geoScore += 12;
+  if (isStrictFinalArticleUrl(sourceUrl)) geoScore += 12;
   if (body.length >= 450 && body.length <= 980) geoScore += 8;
 
   const total = Math.min(100, seoScore + geoScore);
@@ -188,468 +196,4 @@ function computeSeoGeoScore(post) {
 function decodeHtmlEntities(str = "") {
   return str
     .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&ndash;|&mdash;/gi, "-")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
-}
-
-async function fetchHtml(url) {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; DurianWorkspacesResearchBot/1.0)"
-      }
-    });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    return await res.text();
-  } catch (err) {
-    console.warn(`Fetch failed for ${url}: ${err.message}`);
-    return null;
-  }
-}
-
-// Dynamically crawls EVERY hub URL & direct URL in knowledge.referenceResearchUrls
-async function crawlSubpageArticles(knowledge) {
-  const refs = Array.isArray(knowledge.referenceResearchUrls) ? knowledge.referenceResearchUrls : [];
-  const discovered = new Set();
-
-  for (const ref of refs) {
-    if (isStrictExactArticleUrl(ref)) {
-      discovered.add(ref);
-      continue;
-    }
-    console.log(`Crawling hub page for sub-articles: ${ref}`);
-    const html = await fetchHtml(ref);
-    if (!html) continue;
-
-    let baseParsed;
-    try {
-      baseParsed = new URL(ref);
-    } catch (_) {
-      continue;
-    }
-
-    const hrefRegex = /href=["']([^"'#]+)["']/gi;
-    let match;
-    while ((match = hrefRegex.exec(html)) !== null) {
-      try {
-        const resolved = new URL(match[1], ref);
-        resolved.hash = "";
-        resolved.search = "";
-        if (resolved.hostname !== baseParsed.hostname) continue;
-        const cleanUrl = resolved.toString();
-        if (isStrictExactArticleUrl(cleanUrl)) {
-          discovered.add(cleanUrl);
-        }
-      } catch (_) {}
-    }
-  }
-
-  console.log(`Discovered ${discovered.size} individual subpage articles across all configured links.`);
-  return Array.from(discovered);
-}
-
-async function readFullArticleFromUrl(articleUrl) {
-  const html = await fetchHtml(articleUrl);
-  if (!html) return null;
-
-  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-  const rawTitle = decodeHtmlEntities((h1Match?.[1] || titleMatch?.[1] || "").replace(/<[^>]+>/g, " "))
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const cleanedBodyHtml = html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
-    .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
-    .replace(/<header[\s\S]*?<\/header>/gi, " ");
-
-  const paragraphs = [];
-  const pRegex = /<(?:p|h2|h3|li)[^>]*>([\s\S]*?)<\/(?:p|h2|h3|li)>/gi;
-  let m;
-  while ((m = pRegex.exec(cleanedBodyHtml)) !== null) {
-    const line = decodeHtmlEntities(m[1].replace(/<[^>]+>/g, " "))
-      .replace(/\s+/g, " ")
-      .trim();
-    if (line.length >= 45 && line.length <= 900) {
-      paragraphs.push(line);
-    }
-  }
-
-  const fullText = paragraphs.slice(0, 28).join("\n\n");
-  if (fullText.length < 300) return null;
-
-  return {
-    url: articleUrl,
-    title: sanitizeBrandCopy(rawTitle || articleUrl),
-    content: fullText.slice(0, 6500)
-  };
-}
-
-function isTooSimilar(candidateHeading, existingPosts) {
-  const normalize = s =>
-    new Set(
-      String(s || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, "")
-        .split(/\s+/)
-        .filter(w => w.length > 3)
-    );
-  const candWords = normalize(candidateHeading);
-  if (candWords.size === 0) return false;
-
-  for (const post of existingPosts.slice(0, 45)) {
-    const oldWords = normalize(post.heading);
-    if (oldWords.size === 0) continue;
-    let overlap = 0;
-    for (const w of candWords) {
-      if (oldWords.has(w)) overlap++;
-    }
-    if (overlap / Math.max(candWords.size, oldWords.size) >= 0.65) return true;
-  }
-  return false;
-}
-
-async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
-  for (const model of GEMINI_MODELS) {
-    try {
-      const payload = {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature,
-          ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
-        }
-      };
-      if (useSearch) {
-        payload.tools = [{ google_search: {} }];
-      }
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }
-      );
-
-      if (!res.ok) {
-        const errBody = await res.text();
-        console.warn(`Model ${model} returned ${res.status}: ${errBody.slice(0, 180)}`);
-        continue;
-      }
-
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts
-        ?.map(p => p.text || "")
-        .join("\n")
-        .trim();
-      if (!text) continue;
-
-      return {
-        parsed: schema ? JSON.parse(text) : null,
-        text
-      };
-    } catch (err) {
-      console.warn(`Model ${model} error: ${err.message}`);
-    }
-  }
-  return null;
-}
-
-async function checkPass1Compliance(draft, pillar, sourceUrl, knowledge) {
-  const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
-  const hasProducts = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
-
-  if (pillar === "Product Spotlight" && !hasProducts) {
-    return { passed: false, reason: "Product Spotlight is locked until real product data is provided." };
-  }
-  if (!isStrictExactArticleUrl(sourceUrl)) {
-    return { passed: false, reason: `Source URL (${sourceUrl}) is not a strict specific article/page URL.` };
-  }
-  if (BLOCKED_COMPETITORS.test(fullText)) {
-    BLOCKED_COMPETITORS.lastIndex = 0;
-    return { passed: false, reason: "Contains a competitor brand name." };
-  }
-  BLOCKED_COMPETITORS.lastIndex = 0;
-
-  if (UNVERIFIED_CLAIMS_REGEX.test(fullText)) {
-    return { passed: false, reason: "Mentions an unverified tracker item (ISO/BIS/SEFA/ZED/Sedex)." };
-  }
-  if (!hasProducts && RAW_MM_DIMENSION_REGEX.test(fullText)) {
-    return { passed: false, reason: "Contains raw millimeter measurements before product catalogue is uploaded." };
-  }
-
-  const res = await callGemini(
-    [
-      "CHECK 1 OF 3 (Compliance & Accuracy Gate): Verify this draft against Durian Workspaces rules.",
-      "Fail if it claims unverified certifications (ISO, BIS, SEFA, ZED, Sedex), invents product specs, or names competitors.",
-      JSON.stringify(draft)
-    ].join("\n\n"),
-    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
-  );
-  return res?.parsed || { passed: true, reason: "OK" };
-}
-
-async function checkPass2FocusAndOriginality(draft, topicLabel, existingPosts) {
-  if (isTooSimilar(draft.heading, existingPosts)) {
-    return { passed: false, reason: "Heading is too similar to an existing post." };
-  }
-  const res = await callGemini(
-    [
-      "CHECK 2 OF 3 (Single-Focus & Crisp Editorial Length Gate): Verify this post covers ONE clear angle/certification cleanly.",
-      `Assigned topic: "${topicLabel}".`,
-      "Fail if it bundles multiple unrelated certifications ('khichdi') or writes bloated paragraphs.",
-      JSON.stringify(draft)
-    ].join("\n\n"),
-    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
-  );
-  return res?.parsed || { passed: true, reason: "OK" };
-}
-
-async function checkPass3PillarFit(draft, pillar) {
-  if (draft.body.length < 320 || draft.body.length > 1150) {
-    return { passed: false, reason: `Body length (${draft.body.length} chars) must stay concise (320-1150 chars).` };
-  }
-  const res = await callGemini(
-    [
-      "CHECK 3 OF 3 (Pillar Fit & Rhythm Gate): Verify the post belongs under pillar:",
-      `"${pillar}" and uses short 1-2 sentence paragraphs with a sharp closing question.`,
-      JSON.stringify(draft)
-    ].join("\n\n"),
-    { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
-  );
-  return res?.parsed || { passed: true, reason: "OK" };
-}
-
-(async () => {
-  fs.mkdirSync(path.dirname(POSTS_PATH), { recursive: true });
-  const existing = fs.existsSync(POSTS_PATH)
-    ? JSON.parse(fs.readFileSync(POSTS_PATH, "utf8"))
-    : [];
-  const knowledge = fs.existsSync(KNOWLEDGE_PATH)
-    ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"))
-    : { brand: "Durian Workspaces", note: "No separate product list uploaded yet." };
-
-  const hasProductData = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
-  const activePillars = hasProductData
-    ? ALL_FIVE_PILLARS
-    : ALL_FIVE_PILLARS.filter(p => p !== "Product Spotlight");
-
-  const cleanExisting = hasProductData
-    ? existing
-    : existing.filter(p => p.pillar !== "Product Spotlight");
-
-  if (TARGET_PILLAR === "Product Spotlight" && !hasProductData) {
-    console.error("ERROR: Product Spotlight is locked until productCatalog data is uploaded.");
-    process.exit(1);
-  }
-
-  const discoveredSubpages = await crawlSubpageArticles(knowledge);
-  const usedUrls = new Set(cleanExisting.map(p => p.sourceUrl).filter(Boolean));
-  const unreadSubpages = discoveredSubpages.filter(u => !usedUrls.has(u));
-  const candidateArticlePool = unreadSubpages.length > 0 ? unreadSubpages : discoveredSubpages;
-
-  let pillarsToGenerate = [];
-  if (TARGET_PILLAR && activePillars.includes(TARGET_PILLAR)) {
-    pillarsToGenerate = [TARGET_PILLAR];
-  } else {
-    const startIdx = cleanExisting[0]?.pillar && activePillars.includes(cleanExisting[0].pillar)
-      ? (activePillars.indexOf(cleanExisting[0].pillar) + 1) % activePillars.length
-      : 0;
-    pillarsToGenerate = Array.from({ length: POSTS_PER_RUN }, (_, i) =>
-      activePillars[(startIdx + i) % activePillars.length]
-    );
-  }
-
-  const addedPosts = [];
-  let articleCursor = 0;
-
-  for (let i = 0; i < pillarsToGenerate.length; i++) {
-    const pillar = pillarsToGenerate[i];
-    const combinedHistory = [...addedPosts, ...cleanExisting];
-    const recentHeadings = combinedHistory.slice(0, 35).map(p => `- ${p.heading}`).join("\n");
-
-    let exactSourceUrl = "";
-    let exactSourceTitle = "";
-    let topicKey = "";
-    let certBadge = pillar;
-    let topicLabel = "";
-    let articleBodyForExtraction = "";
-
-    if (CUSTOM_URL && i === 0) {
-      if (!isStrictExactArticleUrl(CUSTOM_URL)) {
-        console.error(`ERROR: CUSTOM_URL (${CUSTOM_URL}) must be a specific article/page URL.`);
-        process.exit(1);
-      }
-      const loaded = await readFullArticleFromUrl(CUSTOM_URL);
-      if (!loaded) {
-        console.error(`ERROR: Could not extract readable article text from ${CUSTOM_URL}.`);
-        process.exit(1);
-      }
-      exactSourceUrl = loaded.url;
-      exactSourceTitle = loaded.title;
-      topicKey = `custom-${path.basename(new URL(loaded.url).pathname).slice(0, 40)}`;
-      certBadge = pillar.toUpperCase();
-      topicLabel = loaded.title;
-      articleBodyForExtraction = loaded.content;
-    } else if (pillar === "Certifications") {
-      const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
-      const certItem = CERTIFICATION_SOURCES
-        .slice()
-        .sort((a, b) => {
-          const scoreA = recentKeys.indexOf(a.key) === -1 ? 9999 : recentKeys.indexOf(a.key);
-          const scoreB = recentKeys.indexOf(b.key) === -1 ? 9999 : recentKeys.indexOf(b.key);
-          return scoreB - scoreA;
-        })[0];
-
-      exactSourceUrl = certItem.exactUrl;
-      exactSourceTitle = certItem.label;
-      topicKey = certItem.key;
-      certBadge = certItem.certBadge;
-      topicLabel = certItem.label;
-      articleBodyForExtraction = `Verified Credential Focus: ${certItem.label}. Registry URL: ${certItem.exactUrl}.`;
-    } else {
-      let loadedArticle = null;
-      while (articleCursor < candidateArticlePool.length && !loadedArticle) {
-        const nextUrl = candidateArticlePool[articleCursor++];
-        if (addedPosts.some(p => p.sourceUrl === nextUrl)) continue;
-        console.log(`Reading full subpage article: ${nextUrl}`);
-        loadedArticle = await readFullArticleFromUrl(nextUrl);
-      }
-
-      if (!loadedArticle) {
-        console.warn(`No readable unread subpage article left for [${pillar}]; skipping.`);
-        continue;
-      }
-
-      exactSourceUrl = loadedArticle.url;
-      exactSourceTitle = loadedArticle.title;
-      topicKey = `article-${path.basename(new URL(loadedArticle.url).pathname).slice(0, 40)}`;
-      certBadge = pillar.toUpperCase();
-      topicLabel = loadedArticle.title;
-      articleBodyForExtraction = loadedArticle.content;
-    }
-
-    console.log(`[${i + 1}/${pillarsToGenerate.length}] Extracting insights from [${exactSourceUrl}] for ${pillar}...`);
-    const insightRes = await callGemini(
-      [
-        `Read the following extracted article text from ${exactSourceUrl}:`,
-        articleBodyForExtraction,
-        "Summarize the 3 most useful, non-branded workplace insights and buyer takeaways in crisp bullet points. Strip out ALL competitor brand names, proprietary product names, and raw millimeter dimensions."
-      ].join("\n\n"),
-      { useSearch: false, temperature: 0.25 }
-    );
-
-    const extractedInsights = sanitizeBrandCopy(
-      insightRes?.text || `Extracted insights from ${exactSourceTitle}.`
-    );
-
-    let feedbackNotes = "";
-    let approvedPost = null;
-
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      const writePrompt = [
-        "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
-        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the extracted article insights below.`,
-        `Exact Source Article URL: ${exactSourceUrl}`,
-        `Source Article Title: "${exactSourceTitle}"`,
-        "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
-        `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
-        "STRICT RULES:",
-        "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
-        "2. ONE FOCUS PER POST: Stay focused on one clear idea or single certification ('no khichdi').",
-        "3. ZERO COMPETITOR NAMES & NO INVENTED SPECS: Never name competitors or claim unverified ISO/BIS/SEFA/ZED/Sedex credentials.",
-        "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
-        "5. CAMPAIGN CREATIVE FIELDS:",
-        "   - creativeHeroHeadline: Short 4-7 word poster headline (e.g., 'Designed for Better Indoor Air.').",
-        "   - creativeBadgeTitle: Short badge title (e.g., 'GREENGUARD Gold Certified').",
-        "   - creativeSubtext: Crisp 1-sentence subtext (max 115 chars) for the creative poster.",
-        "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
-        feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
-        "Extracted Insights from Exact Article:\n" + extractedInsights,
-        "Verified Brand Knowledge:\n" + JSON.stringify(knowledge),
-        "Recent Headings:\n" + recentHeadings
-      ].filter(Boolean).join("\n\n");
-
-      const genRes = await callGemini(writePrompt, {
-        useSearch: false,
-        schema: POST_RESPONSE_SCHEMA,
-        temperature: attempt === 1 ? 0.68 : 0.45
-      });
-
-      const draftRaw = genRes?.parsed;
-      if (!draftRaw?.heading || !draftRaw?.body || !draftRaw?.hashtags) continue;
-
-      const candidate = {
-        pillar,
-        heading: sanitizeBrandCopy(draftRaw.heading),
-        body: sanitizeBrandCopy(draftRaw.body),
-        hashtags: formatHashtags(sanitizeBrandCopy(draftRaw.hashtags)),
-        creativeHeroHeadline: sanitizeBrandCopy(draftRaw.creativeHeroHeadline || draftRaw.heading),
-        creativeBadgeTitle: sanitizeBrandCopy(draftRaw.creativeBadgeTitle || certBadge),
-        creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
-      };
-
-      const c1 = await checkPass1Compliance(candidate, pillar, exactSourceUrl, knowledge);
-      if (!c1.passed) {
-        feedbackNotes = `Check 1 failed: ${c1.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
-        continue;
-      }
-
-      const c2 = await checkPass2FocusAndOriginality(candidate, topicLabel, combinedHistory);
-      if (!c2.passed) {
-        feedbackNotes = `Check 2 failed: ${c2.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 2: ${c2.reason}`);
-        continue;
-      }
-
-      const c3 = await checkPass3PillarFit(candidate, pillar);
-      if (!c3.passed) {
-        feedbackNotes = `Check 3 failed: ${c3.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 3: ${c3.reason}`);
-        continue;
-      }
-
-      const stamps = formatTimestamps(new Date(Date.now() + i * 1000));
-      approvedPost = {
-        id: `dw-${Date.now()}-${i}`,
-        topicKey,
-        certBadge,
-        sourceUrl: exactSourceUrl,
-        sourceTitle: exactSourceTitle,
-        extractedInsights,
-        checkedTimes: 3,
-        ...candidate,
-        ...stamps
-      };
-      approvedPost.seoGeo = computeSeoGeoScore(approvedPost);
-      break;
-    }
-
-    if (approvedPost) {
-      addedPosts.push(approvedPost);
-      console.log(`3x-Checked & Approved [${pillar}] (SEO/GEO ${approvedPost.seoGeo.total}/100): ${approvedPost.heading} | Read From: ${approvedPost.sourceUrl}`);
-    } else {
-      console.warn(`Skipped [${pillar}] after failing the 3-check gate.`);
-    }
-  }
-
-  if (addedPosts.length === 0) {
-    console.error("ERROR: No posts passed all 3 checks in this run.");
-    process.exit(1);
-  }
-
-  const finalPosts = [...addedPosts, ...cleanExisting].slice(0, 150);
-  fs.writeFileSync(POSTS_PATH, JSON.stringify(finalPosts, null, 2));
-  console.log(`Saved ${addedPosts.length} 3x-checked posts to ${POSTS_PATH} (total: ${finalPosts.length}).`);
-})();
+    .replace(/&amp;/
