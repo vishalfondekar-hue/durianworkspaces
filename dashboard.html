@@ -22,6 +22,8 @@
       --navy: #131742;
       --gold: #c89d28;
       --crimson: #c8102e;
+      --teal: #0f5c6e;
+      --emerald: #176b45;
       --muted: #585d70;
       --line: #e1e4ee;
       --max: 1280px;
@@ -99,6 +101,77 @@
     }
     .search-box:focus { outline: none; border-color: var(--crimson); background: var(--white); }
 
+    /* Pillar Selector & On-Demand Generator Bar */
+    .command-strip {
+      background: #f0f2f8;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+    }
+    .command-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(190px, 230px) minmax(220px, 1fr) auto auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .cmd-label {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .cmd-select, .cmd-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfd5e4;
+      background: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cmd-input { font-family: 'Rubik', sans-serif; font-weight: 400; }
+    .generate-now-btn {
+      padding: 11px 18px;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      height: 40px;
+    }
+    .generate-now-btn:hover:not(:disabled) { background: var(--crimson); }
+    .generate-now-btn:disabled { opacity: 0.65; cursor: wait; }
+    .settings-gear-btn {
+      padding: 10px 14px;
+      background: var(--white);
+      border: 1px solid #cfd5e4;
+      color: var(--navy);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      height: 40px;
+      white-space: nowrap;
+    }
+    .settings-gear-btn:hover { border-color: var(--navy); }
+    .gen-status-banner {
+      max-width: var(--max);
+      margin: 10px auto 0;
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.8rem;
+      color: var(--navy);
+      display: none;
+    }
+    .gen-status-banner.visible { display: block; }
+    .gen-status-banner.error { color: var(--crimson); font-weight: 600; }
+
     .tabs-bar {
       position: sticky;
       top: 0;
@@ -131,6 +204,10 @@
       color: var(--crimson);
       border-bottom-color: var(--crimson);
     }
+    .tab-btn[data-pillar="Research"].active {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+    }
 
     .main-wrap {
       max-width: var(--max);
@@ -152,6 +229,23 @@
       font-weight: 900;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+    }
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sort-select {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
     }
     .count-badge {
       font-size: 0.72rem;
@@ -182,6 +276,7 @@
     .post-card[data-pillar="Sustainability"] { border-top-color: #1b6b47; }
     .post-card[data-pillar="Thought Leadership"] { border-top-color: #c89d28; }
     .post-card[data-pillar="Legacy"] { border-top-color: #5a3825; }
+    .post-card[data-pillar="Research"] { border-top-color: var(--teal); }
 
     .meta-row {
       display: flex;
@@ -189,7 +284,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .pillar-pill {
       display: inline-block;
@@ -206,6 +301,32 @@
       font-weight: 700;
       color: var(--muted);
     }
+
+    .seogeo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f3f7f5;
+      border: 1px solid #d7e6de;
+      margin-bottom: 12px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+    .seogeo-breakdown {
+      font-family: 'Rubik', sans-serif;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #36454f;
+      font-size: 0.74rem;
+    }
+
     .post-card h3 {
       font-family: 'Merriweather', Georgia, serif;
       font-size: 1.15rem;
@@ -223,6 +344,17 @@
       background: #fafbfe;
       border: 1px solid #eceef6;
       margin-bottom: 12px;
+    }
+    .research-insight-box {
+      font-family: 'Rubik', sans-serif;
+      font-size: 0.86rem;
+      color: #1e293b;
+      background: #f0f7f9;
+      border-left: 4px solid var(--teal);
+      padding: 14px 16px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+      white-space: pre-line;
     }
     .source-bar {
       font-size: 0.74rem;
@@ -263,6 +395,9 @@
       font-weight: 800;
       letter-spacing: 0.11em;
       text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
     .copy-btn:hover { background: var(--ink); }
     .copy-btn.secondary {
@@ -276,6 +411,11 @@
       color: var(--white);
     }
     .copy-btn.creative-btn:hover { background: var(--crimson); }
+    .copy-btn.teal-btn {
+      background: var(--teal);
+      color: var(--white);
+    }
+    .copy-btn.teal-btn:hover { background: var(--navy); }
 
     .empty-state {
       grid-column: 1 / -1;
@@ -297,7 +437,6 @@
       color: var(--muted);
     }
 
-    /* Campaign Creative Studio Modal */
     .studio-backdrop {
       position: fixed;
       inset: 0;
@@ -320,6 +459,16 @@
       grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
       gap: 24px;
       align-items: start;
+    }
+    .config-modal {
+      background: var(--white);
+      border: 1px solid var(--line);
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
     .canvas-preview-wrap {
       width: 100%;
@@ -401,6 +550,7 @@
       .posts-grid { grid-template-columns: 1fr; }
       .studio-modal { grid-template-columns: 1fr; }
       .two-col-inputs { grid-template-columns: 1fr; }
+      .command-inner { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -417,11 +567,33 @@
     <div class="masthead-inner">
       <div>
         <div class="brand-title">Durian Workspaces</div>
-        <div class="brand-sub">Hourly Researched LinkedIn Copy &amp; Campaign Creative Studio</div>
+        <div class="brand-sub">Live Web-Researched LinkedIn Copy &amp; Campaign Creative Studio</div>
       </div>
-      <input type="search" id="searchInput" class="search-box" placeholder="Search headings, copy, or hashtags..." />
+      <input type="search" id="searchInput" class="search-box" placeholder="Search headings, research, or hashtags..." />
     </div>
   </header>
+
+  <section class="command-strip" aria-label="On-Demand Content Generator">
+    <div class="command-inner">
+      <div>
+        <label class="cmd-label" for="genPillarSelect">1. Select Pillar</label>
+        <select id="genPillarSelect" class="cmd-select">
+          <option value="Thought Leadership">Thought Leadership</option>
+          <option value="Certifications">Certifications</option>
+          <option value="Sustainability">Sustainability</option>
+          <option value="Legacy">Legacy</option>
+          <option value="Product Spotlight">Product Spotlight (Requires Catalogue)</option>
+        </select>
+      </div>
+      <div>
+        <label class="cmd-label" for="genCustomUrlInput">2. Optional Specific Article URL (Auto-Crawls Hubs If Blank)</label>
+        <input type="url" id="genCustomUrlInput" class="cmd-input" placeholder="https://... (leave blank to auto-crawl unread subpage articles)" />
+      </div>
+      <button type="button" class="generate-now-btn" id="generateNowBtn">Research &amp; Generate Post</button>
+      <button type="button" class="settings-gear-btn" id="openDispatchConfigBtn">GitHub Dispatch Setup</button>
+    </div>
+    <div class="gen-status-banner" id="genStatusBanner"></div>
+  </section>
 
   <nav class="tabs-bar" aria-label="Content Pillars">
     <div class="tabs-inner" id="pillarTabs">
@@ -431,17 +603,49 @@
       <button type="button" class="tab-btn" data-pillar="Sustainability">Sustainability</button>
       <button type="button" class="tab-btn" data-pillar="Thought Leadership">Thought Leadership</button>
       <button type="button" class="tab-btn" data-pillar="Legacy">Legacy</button>
+      <button type="button" class="tab-btn" data-pillar="Research">Research</button>
     </div>
   </nav>
 
   <main class="main-wrap">
     <div class="status-row">
       <h2 id="activeHeading">All Content Pillars</h2>
-      <span class="count-badge" id="postCount">0 Posts</span>
+      <div class="status-controls">
+        <select id="sortOrderSelect" class="sort-select" aria-label="Sort posts">
+          <option value="newest">Sort: Newest First</option>
+          <option value="seogeo">Sort: Highest SEO &amp; GEO Score</option>
+        </select>
+        <span class="count-badge" id="postCount">0 Posts</span>
+      </div>
     </div>
     <div class="posts-grid" id="postsGrid"></div>
   </main>
 
+  <!-- GitHub Actions Dispatch Config Modal (for Static Cloudflare Deployment) -->
+  <div class="studio-backdrop" id="dispatchConfigModal" role="dialog" aria-modal="true" aria-labelledby="dispatchConfigTitle">
+    <div class="config-modal">
+      <div class="studio-header">
+        <h3 id="dispatchConfigTitle">GitHub Actions Trigger Settings</h3>
+        <button type="button" class="close-btn" id="closeDispatchConfigBtn">&times;</button>
+      </div>
+      <p style="font-family:'Rubik',sans-serif;font-size:0.84rem;color:#3f4656;">
+        Save your GitHub repository slug and a fine-grained Personal Access Token (with <strong>Actions: Read &amp; Write</strong> permission) in this browser so clicking <strong>Research &amp; Generate Post</strong> runs your GitHub Actions research &amp; 3x-check pipeline on demand.
+      </p>
+      <div>
+        <label class="field-label" for="ghRepoInput">GitHub Owner / Repo</label>
+        <input type="text" id="ghRepoInput" class="studio-input" placeholder="username/durianworkspaces" />
+      </div>
+      <div>
+        <label class="field-label" for="ghTokenInput">GitHub Personal Access Token (Stored Locally Only)</label>
+        <input type="password" id="ghTokenInput" class="studio-input" placeholder="github_pat_..." />
+      </div>
+      <div class="studio-actions">
+        <button type="button" class="copy-btn creative-btn" id="saveDispatchConfigBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agency Campaign Visual Studio Modal -->
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
       <div class="canvas-preview-wrap">
@@ -517,9 +721,35 @@
     let activeCreativePost = null;
     let uploadedTopImg = null;
 
+    function clientComputeSeoGeo(post) {
+      if (post.seoGeo && typeof post.seoGeo.total === "number") return post.seoGeo;
+      const heading = String(post.heading || "");
+      const body = String(post.body || "");
+      const tags = String(post.hashtags || "");
+      const sourceUrl = String(post.sourceUrl || "");
+
+      let seoScore = heading.length >= 28 && heading.length <= 85 ? 15 : 8;
+      const paragraphs = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      const avgParaLen = paragraphs.length ? body.length / paragraphs.length : body.length;
+      seoScore += paragraphs.length >= 5 && avgParaLen <= 165 ? 15 : 7;
+      if (/\?\s*$/.test(body.trim())) seoScore += 10;
+      const tagCount = tags.split(/\s+/).filter(t => t.startsWith("#")).length;
+      seoScore += tagCount >= 4 && tagCount <= 5 ? 10 : 5;
+
+      let geoScore = 0;
+      if (/durian workspaces/i.test(body) || /#durianworkspaces/i.test(tags)) geoScore += 15;
+      if (/\b(India|Indian|GCC|GCCs|enterprise|workplace|ergonomic|BIFMA|GREENGUARD|GreenPro|GRIHA|AIOTA|FSC|PEFC|GreenCo)\b/i.test(body)) geoScore += 15;
+      if (/^https?:\/\/.+\/.+/.test(sourceUrl) && !/\/(insights-research|blog)\/?$/i.test(sourceUrl)) geoScore += 12;
+      if (body.length >= 450 && body.length <= 980) geoScore += 8;
+
+      const total = Math.min(100, seoScore + geoScore);
+      const grade = total >= 90 ? "A+" : total >= 82 ? "A" : total >= 74 ? "B+" : "B";
+      return { total, seoScore, geoScore, grade };
+    }
+
     function formatStamp(post) {
       if (post.istTimestamp) return post.istTimestamp;
-      if (!post.createdAt) return "01 Dec 2026, 04:30 pm IST";
+      if (!post.createdAt) return "02 Dec 2026, 03:14 pm IST";
       const d = new Date(post.createdAt);
       if (Number.isNaN(d.getTime())) return post.createdAt;
       return d.toLocaleString("en-IN", {
@@ -551,7 +781,9 @@
     }
 
     function safeUrl(url = "") {
-      return /^https?:\/\//i.test(url) ? url : "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices";
+      return /^https?:\/\//i.test(url)
+        ? url
+        : "https://www.steelcase.com/asia-en/research/articles/topics/privacy/restoring-focus-and-privacy-in-the-workplace/";
     }
 
     async function loadPosts() {
@@ -565,6 +797,86 @@
         console.error("Failed to load posts.json:", err);
       }
     }
+
+    // Dispatch Modal Handlers
+    const dispatchModal = document.getElementById("dispatchConfigModal");
+    document.getElementById("openDispatchConfigBtn").addEventListener("click", () => {
+      document.getElementById("ghRepoInput").value = localStorage.getItem("dw_gh_repo") || "";
+      document.getElementById("ghTokenInput").value = localStorage.getItem("dw_gh_pat") || "";
+      dispatchModal.classList.add("open");
+    });
+    document.getElementById("closeDispatchConfigBtn").addEventListener("click", () => {
+      dispatchModal.classList.remove("open");
+    });
+    document.getElementById("saveDispatchConfigBtn").addEventListener("click", () => {
+      localStorage.setItem("dw_gh_repo", document.getElementById("ghRepoInput").value.trim());
+      localStorage.setItem("dw_gh_pat", document.getElementById("ghTokenInput").value.trim());
+      dispatchModal.classList.remove("open");
+    });
+
+    // Trigger GitHub Actions workflow_dispatch for Selected Pillar
+    document.getElementById("generateNowBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("generateNowBtn");
+      const banner = document.getElementById("genStatusBanner");
+      const pillar = document.getElementById("genPillarSelect").value;
+      const customUrl = document.getElementById("genCustomUrlInput").value.trim();
+
+      if (pillar === "Product Spotlight") {
+        banner.className = "gen-status-banner visible error";
+        banner.textContent = "Product Spotlight is locked until your Durian Workspaces product catalogue is uploaded.";
+        return;
+      }
+
+      const repo = localStorage.getItem("dw_gh_repo") || "";
+      const token = localStorage.getItem("dw_gh_pat") || "";
+      if (!repo || !token) {
+        dispatchModal.classList.add("open");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Dispatching Research Run...";
+      banner.className = "gen-status-banner visible";
+      banner.textContent = `Triggering GitHub Actions crawler & 3x audit gate for "${pillar}"...`;
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${repo}/actions/workflows/auto-linkedin.yml/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: {
+                pillar,
+                custom_url: customUrl
+              }
+            })
+          }
+        );
+
+        if (res.status === 204) {
+          banner.className = "gen-status-banner visible";
+          banner.textContent = `Workflow started for "${pillar}"! Crawling articles, checking compliance 3x, and scoring SEO & GEO. Auto-refreshing feed in 35 seconds...`;
+          document.getElementById("genCustomUrlInput").value = "";
+          setTimeout(() => { loadPosts(); }, 35000);
+        } else {
+          const errText = await res.text();
+          banner.className = "gen-status-banner visible error";
+          banner.textContent = `GitHub API returned ${res.status}: ${errText.slice(0, 160)}`;
+        }
+      } catch (err) {
+        banner.className = "gen-status-banner visible error";
+        banner.textContent = "Network error dispatching workflow: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Research & Generate Post";
+      }
+    });
 
     function wrapCanvasLines(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
       const words = String(text || "").split(/\s+/).filter(Boolean);
@@ -618,19 +930,16 @@
     }
 
     function drawStudioFurnitureIllustration(ctx, width, baseY) {
-      // Minimal architectural linear workstation & twin ergonomic task chairs on light-grey floor
       const deskW = width * 0.66;
       const deskX = (width - deskW) / 2;
       const deskTopY = baseY - 115;
 
-      // Soft floor shadow
       const shadowGrad = ctx.createLinearGradient(0, baseY - 25, 0, baseY + 35);
       shadowGrad.addColorStop(0, "rgba(19, 23, 66, 0.08)");
       shadowGrad.addColorStop(1, "rgba(19, 23, 66, 0)");
       ctx.fillStyle = shadowGrad;
       ctx.fillRect(deskX - 24, baseY - 12, deskW + 48, 42);
 
-      // Desk legs
       ctx.strokeStyle = "#d9dce4";
       ctx.lineWidth = 8;
       ctx.beginPath();
@@ -640,13 +949,11 @@
       ctx.lineTo(deskX + deskW - 16, baseY);
       ctx.stroke();
 
-      // Wood grain tabletop
       ctx.fillStyle = "#b98a63";
       ctx.fillRect(deskX, deskTopY, deskW, 12);
       ctx.fillStyle = "#8c613e";
       ctx.fillRect(deskX, deskTopY + 10, deskW, 4);
 
-      // White pedestal cabinet under desk
       ctx.fillStyle = "#f7f8fb";
       ctx.strokeStyle = "#cfd5e2";
       ctx.lineWidth = 2;
@@ -654,9 +961,7 @@
       ctx.fillRect(pedX, deskTopY + 26, 78, 82);
       ctx.strokeRect(pedX, deskTopY + 26, 78, 82);
 
-      // Two sleek charcoal ergonomic chairs
       [deskX + deskW * 0.27, deskX + deskW * 0.73].forEach(cx => {
-        // Chair column & 5-star base
         ctx.strokeStyle = "#222632";
         ctx.lineWidth = 6;
         ctx.beginPath();
@@ -666,13 +971,11 @@
         ctx.lineTo(cx + 34, baseY - 4);
         ctx.stroke();
 
-        // Seat cushion
         ctx.fillStyle = "#252936";
         ctx.beginPath();
         ctx.roundRect(cx - 36, deskTopY + 30, 72, 14, 6);
         ctx.fill();
 
-        // Mesh backrest + headrest
         ctx.fillStyle = "#2f3545";
         ctx.beginPath();
         ctx.roundRect(cx - 30, deskTopY - 56, 60, 82, 12);
@@ -697,11 +1000,9 @@
 
       const splitY = Math.round(height * 0.44);
 
-      // Lower light-grey studio surface
       ctx.fillStyle = "#eceef4";
       ctx.fillRect(0, 0, width, height);
 
-      // Top atmospheric visual zone
       if (uploadedTopImg) {
         const scale = Math.max(width / uploadedTopImg.width, splitY / uploadedTopImg.height);
         const drawW = uploadedTopImg.width * scale;
@@ -717,7 +1018,6 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, width, splitY);
 
-        // Layered ridge silhouettes
         ctx.fillStyle = "rgba(25, 42, 31, 0.55)";
         ctx.beginPath();
         ctx.moveTo(0, splitY * 0.62);
@@ -760,7 +1060,6 @@
 
       const isLightTop = !uploadedTopImg && theme === "minimal-grey";
 
-      // Top-right Durian WorkSpaces lockup
       ctx.fillStyle = "#c89d28";
       ctx.beginPath();
       ctx.ellipse(width - 146, 62, 62, 22, 0, 0, Math.PI * 2);
@@ -776,14 +1075,12 @@
       ctx.fillText("WorkSpaces", width - 146, 104);
       ctx.textAlign = "left";
 
-      // Hero Display Heading in Montserrat
       const heroHeading = document.getElementById("studioHeroInput").value.trim() || "Designed for Better Indoor Air.";
       ctx.fillStyle = isLightTop ? "#131742" : "#ffffff";
       ctx.font = "800 58px 'Montserrat', sans-serif";
       ctx.textBaseline = "top";
       wrapCanvasLines(ctx, heroHeading, 76, Math.round(splitY * 0.34), 560, 70, 3);
 
-      // Left lower block: Accent rule + Montserrat Title + Rubik Subtext
       const lowerTop = splitY + 58;
       ctx.fillStyle = "#6c8c3c";
       ctx.fillRect(76, lowerTop, 46, 6);
@@ -798,7 +1095,6 @@
       ctx.font = "400 25px 'Rubik', sans-serif";
       wrapCanvasLines(ctx, subtext, 76, afterTitleY + 14, 465, 36, 4);
 
-      // Right floating frosted emblem card straddling the horizon (matching Post 8.jpg)
       const cardW = 240;
       const cardH = 264;
       const cardX = width - 355;
@@ -813,7 +1109,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Inner green certification emblem
       const sealCode = document.getElementById("studioEmblemCodeInput").value.trim() || "GREENGUARD";
       ctx.fillStyle = "#5c8c2a";
       ctx.beginPath();
@@ -840,7 +1135,6 @@
       ctx.font = "800 16px 'Montserrat', sans-serif";
       ctx.fillText("VERIFIED", cardX + cardW / 2, cardY + 176);
 
-      // Circular curved seal text around the emblem
       const centerX = cardX + cardW / 2;
       const centerY = cardY + cardH / 2;
       ctx.fillStyle = "#2b3040";
@@ -849,7 +1143,6 @@
       drawBottomCurvedArcText(ctx, "FOR PEOPLE AND THE PLANET", centerX, centerY, 156, Math.PI * 0.84, Math.PI * 0.16);
       ctx.restore();
 
-      // Studio workstation & chairs at bottom
       drawStudioFurnitureIllustration(ctx, width, height - 38);
     }
 
@@ -868,9 +1161,97 @@
       activeCreativePost = null;
     }
 
+    function renderResearchTab(q) {
+      const grid = document.getElementById("postsGrid");
+      const seenUrls = new Set();
+      const researchItems = [];
+
+      for (const p of ALL_POSTS) {
+        const src = safeUrl(p.sourceUrl);
+        const matchesSearch = !q ||
+          src.toLowerCase().includes(q) ||
+          (p.sourceTitle || "").toLowerCase().includes(q) ||
+          (p.heading || "").toLowerCase().includes(q) ||
+          (p.extractedInsights || p.body || "").toLowerCase().includes(q);
+        if (!matchesSearch) continue;
+        if (!seenUrls.has(src)) {
+          seenUrls.add(src);
+          researchItems.push(p);
+        }
+      }
+
+      document.getElementById("activeHeading").textContent = "Researched Articles & Reference Sources";
+      document.getElementById("postCount").textContent =
+        `${researchItems.length} ${researchItems.length === 1 ? "Source" : "Sources"} Logged`;
+
+      if (researchItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No Matching Research Sources Found</h3>
+            <p>Clear your search filter or click "Research & Generate Post" above to crawl a new article.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = researchItems.map((item, idx) => {
+        const src = safeUrl(item.sourceUrl);
+        const summary = item.extractedInsights || item.creativeSubtext || (item.body || "").split("\n\n").slice(0, 2).join("\n\n");
+        const sg = clientComputeSeoGeo(item);
+        return `
+          <article class="post-card" data-pillar="Research">
+            <div>
+              <div class="meta-row">
+                <span class="pillar-pill">Research Source &bull; ${escapeHtml(item.pillar)}</span>
+                <span class="stamp-tag">${escapeHtml(formatStamp(item))}</span>
+              </div>
+              <div class="seogeo-strip">
+                <span>SEO &amp; GEO Score: ${sg.total}/100 (${sg.grade})</span>
+                <span class="seogeo-breakdown">SEO ${sg.seoScore}/50 &bull; GEO ${sg.geoScore}/50</span>
+              </div>
+              <h3>${escapeHtml(item.sourceTitle || item.heading)}</h3>
+              <div class="research-insight-box">${escapeHtml(summary)}</div>
+              <div class="source-bar">
+                <span>Exact URL:</span>
+                <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src)}</a>
+              </div>
+              <div class="stamp-tag">Aligned Post: ${escapeHtml(item.heading)}</div>
+            </div>
+            <div class="card-actions">
+              <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="copy-btn teal-btn">Open Source Article &nearr;</a>
+              <button type="button" class="copy-btn secondary" data-copy-url="${escapeHtml(src)}">Copy Source Link</button>
+              <button type="button" class="copy-btn creative-btn" data-research-creative-idx="${idx}">1:1 Creative</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-copy-url]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(btn.dataset.copyUrl);
+          const prev = btn.textContent;
+          btn.textContent = "Link Copied!";
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        });
+      });
+
+      grid.querySelectorAll("[data-research-creative-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openCreativeStudio(researchItems[Number(btn.dataset.researchCreativeIdx)]);
+        });
+      });
+    }
+
     function renderPosts() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = ALL_POSTS.filter(p => {
+      const sortOrder = document.getElementById("sortOrderSelect").value;
+
+      if (currentPillar === "Research") {
+        renderResearchTab(q);
+        return;
+      }
+
+      let filtered = ALL_POSTS.filter(p => {
         const matchPillar = currentPillar === "All" || p.pillar === currentPillar;
         const matchQuery = !q ||
           (p.heading || "").toLowerCase().includes(q) ||
@@ -878,6 +1259,10 @@
           (p.hashtags || "").toLowerCase().includes(q);
         return matchPillar && matchQuery;
       });
+
+      if (sortOrder === "seogeo") {
+        filtered = filtered.slice().sort((a, b) => clientComputeSeoGeo(b).total - clientComputeSeoGeo(a).total);
+      }
 
       document.getElementById("activeHeading").textContent =
         currentPillar === "All" ? "All Content Pillars" : currentPillar;
@@ -898,12 +1283,17 @@
 
       grid.innerHTML = filtered.map((post, idx) => {
         const src = safeUrl(post.sourceUrl);
+        const sg = clientComputeSeoGeo(post);
         return `
           <article class="post-card" data-pillar="${escapeHtml(post.pillar)}">
             <div>
               <div class="meta-row">
                 <span class="pillar-pill">${escapeHtml(post.pillar)}</span>
                 <span class="stamp-tag">${escapeHtml(formatStamp(post))}</span>
+              </div>
+              <div class="seogeo-strip">
+                <span>SEO &amp; GEO Score: ${sg.total}/100 (${sg.grade})</span>
+                <span class="seogeo-breakdown">SEO ${sg.seoScore}/50 &bull; GEO ${sg.geoScore}/50</span>
               </div>
               <h3>${escapeHtml(post.heading)}</h3>
               <div class="body-copy">${escapeHtml(post.body)}</div>
@@ -953,6 +1343,7 @@
     });
 
     document.getElementById("searchInput").addEventListener("input", renderPosts);
+    document.getElementById("sortOrderSelect").addEventListener("change", renderPosts);
     document.getElementById("closeStudioBtn").addEventListener("click", closeCreativeStudio);
     document.getElementById("studioModal").addEventListener("click", e => {
       if (e.target.id === "studioModal") closeCreativeStudio();
