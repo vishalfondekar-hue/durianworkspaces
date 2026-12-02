@@ -101,7 +101,6 @@
     }
     .search-box:focus { outline: none; border-color: var(--crimson); background: var(--white); }
 
-    /* Pillar Selector & On-Demand Generator Bar */
     .command-strip {
       background: #f0f2f8;
       border-bottom: 1px solid var(--line);
@@ -621,7 +620,6 @@
     <div class="posts-grid" id="postsGrid"></div>
   </main>
 
-  <!-- GitHub Actions Dispatch Config Modal (for Static Cloudflare Deployment) -->
   <div class="studio-backdrop" id="dispatchConfigModal" role="dialog" aria-modal="true" aria-labelledby="dispatchConfigTitle">
     <div class="config-modal">
       <div class="studio-header">
@@ -645,7 +643,6 @@
     </div>
   </div>
 
-  <!-- Agency Campaign Visual Studio Modal -->
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
       <div class="canvas-preview-wrap">
@@ -749,7 +746,7 @@
 
     function formatStamp(post) {
       if (post.istTimestamp) return post.istTimestamp;
-      if (!post.createdAt) return "02 Dec 2026, 03:14 pm IST";
+      if (!post.createdAt) return "02 Dec 2026, 05:57 pm IST";
       const d = new Date(post.createdAt);
       if (Number.isNaN(d.getTime())) return post.createdAt;
       return d.toLocaleString("en-IN", {
@@ -798,7 +795,6 @@
       }
     }
 
-    // Dispatch Modal Handlers
     const dispatchModal = document.getElementById("dispatchConfigModal");
     document.getElementById("openDispatchConfigBtn").addEventListener("click", () => {
       document.getElementById("ghRepoInput").value = localStorage.getItem("dw_gh_repo") || "";
@@ -814,7 +810,6 @@
       dispatchModal.classList.remove("open");
     });
 
-    // Trigger GitHub Actions workflow_dispatch for Selected Pillar
     document.getElementById("generateNowBtn").addEventListener("click", async () => {
       const btn = document.getElementById("generateNowBtn");
       const banner = document.getElementById("genStatusBanner");
@@ -1180,15 +1175,15 @@
         }
       }
 
-      document.getElementById("activeHeading").textContent = "Researched Articles & Reference Sources";
+      document.getElementById("activeHeading").textContent = "Generalized Editorial Research";
       document.getElementById("postCount").textContent =
-        `${researchItems.length} ${researchItems.length === 1 ? "Source" : "Sources"} Logged`;
+        `${researchItems.length} ${researchItems.length === 1 ? "Brief" : "Briefs"} Ready`;
 
       if (researchItems.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
-            <h3>No Matching Research Sources Found</h3>
-            <p>Clear your search filter or click "Research & Generate Post" above to crawl a new article.</p>
+            <h3>No Matching Research Briefs Found</h3>
+            <p>Clear your search filter or click "Research & Generate Post" above to build a new editorial brief.</p>
           </div>
         `;
         return;
@@ -1196,41 +1191,43 @@
 
       grid.innerHTML = researchItems.map((item, idx) => {
         const src = safeUrl(item.sourceUrl);
-        const summary = item.extractedInsights || item.creativeSubtext || (item.body || "").split("\n\n").slice(0, 2).join("\n\n");
+        const brief = item.extractedInsights || item.creativeSubtext || (item.body || "").split("\n\n").slice(0, 2).join("\n\n");
         const sg = clientComputeSeoGeo(item);
         return `
           <article class="post-card" data-pillar="Research">
             <div>
               <div class="meta-row">
-                <span class="pillar-pill">Research Source &bull; ${escapeHtml(item.pillar)}</span>
+                <span class="pillar-pill">Generalized Brief &bull; ${escapeHtml(item.pillar)}</span>
                 <span class="stamp-tag">${escapeHtml(formatStamp(item))}</span>
               </div>
               <div class="seogeo-strip">
                 <span>SEO &amp; GEO Score: ${sg.total}/100 (${sg.grade})</span>
-                <span class="seogeo-breakdown">SEO ${sg.seoScore}/50 &bull; GEO ${sg.geoScore}/50</span>
+                <span class="seogeo-breakdown">Brand-Safe &bull; Simple Editorial</span>
               </div>
               <h3>${escapeHtml(item.sourceTitle || item.heading)}</h3>
-              <div class="research-insight-box">${escapeHtml(summary)}</div>
+              <div class="research-insight-box">${escapeHtml(brief)}</div>
               <div class="source-bar">
-                <span>Exact URL:</span>
+                <span>Reference Page:</span>
                 <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src)}</a>
               </div>
-              <div class="stamp-tag">Aligned Post: ${escapeHtml(item.heading)}</div>
+              <div class="stamp-tag">Linked Post: ${escapeHtml(item.heading)}</div>
             </div>
             <div class="card-actions">
-              <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="copy-btn teal-btn">Open Source Article &nearr;</a>
-              <button type="button" class="copy-btn secondary" data-copy-url="${escapeHtml(src)}">Copy Source Link</button>
+              <button type="button" class="copy-btn teal-btn" data-copy-brief-idx="${idx}">Copy Editorial Brief</button>
+              <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="copy-btn secondary">Open Source &nearr;</a>
               <button type="button" class="copy-btn creative-btn" data-research-creative-idx="${idx}">1:1 Creative</button>
             </div>
           </article>
         `;
       }).join("");
 
-      grid.querySelectorAll("[data-copy-url]").forEach(btn => {
+      grid.querySelectorAll("[data-copy-brief-idx]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(btn.dataset.copyUrl);
+          const item = researchItems[Number(btn.dataset.copyBriefIdx)];
+          const briefText = item.extractedInsights || item.body || "";
+          await navigator.clipboard.writeText(briefText);
           const prev = btn.textContent;
-          btn.textContent = "Link Copied!";
+          btn.textContent = "Copied!";
           setTimeout(() => { btn.textContent = prev; }, 1600);
         });
       });
