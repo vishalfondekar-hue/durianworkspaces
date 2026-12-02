@@ -4,8 +4,11 @@ const path = require("path");
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
+const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
+const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
+
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-const POSTS_PER_RUN = 3;
+const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
 
 const ALL_FIVE_PILLARS = [
   "Product Spotlight",
@@ -15,61 +18,54 @@ const ALL_FIVE_PILLARS = [
   "Legacy"
 ];
 
-const EXACT_FALLBACK_URLS = {
-  "cert-bifma-compliant": "https://compliant.bifma.org/?brand-name=DURIAN",
-  "cert-greenguard-gold": "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
-  "cert-greenpro": "https://ciigreenpro.com/ecolabelled-products/manufacturer",
-  "cert-bifma-level": "https://level.bifma.org/?brand-name=Durian",
-  "cert-griha": "https://grihaindia.org/node/928?all=1",
-  "cert-aiota": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
-  "cert-greenco-silver": "https://ciigreenpro.com/ecolabelled-products/manufacturer",
-  "cert-fsc-pefc": "https://www.steelcase.com/asia-en/people-planet/",
-  "sust-indoor-air": "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
-  "sust-green-building-credits": "https://grihaindia.org/node/928?all=1",
-  "sust-responsible-wood": "https://www.steelcase.com/asia-en/people-planet/",
-  "sust-modular-longevity": "https://www.steelcase.com/asia-en/people-planet/",
-  "tl-ai-floorplates": "https://www.steelcase.com/asia-en/insights-research/",
-  "tl-multishift-gcc": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
-  "tl-acoustic-wellbeing": "https://www.steelcase.com/asia-en/insights-research/",
-  "tl-procurement-governance": "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
-  "leg-manufacturing-scale": "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
-  "leg-execution-reliability": "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
-  "leg-institutional-trust": "https://www.steelcase.com/asia-en/insights-research/"
-};
+const CERTIFICATION_SOURCES = [
+  {
+    key: "cert-bifma-compliant",
+    certBadge: "BIFMA Compliant",
+    label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)",
+    exactUrl: "https://compliant.bifma.org/?brand-name=DURIAN"
+  },
+  {
+    key: "cert-greenguard-gold",
+    certBadge: "GREENGUARD Gold",
+    label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)",
+    exactUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian"
+  },
+  {
+    key: "cert-greenpro",
+    certBadge: "CII GreenPro",
+    label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)",
+    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
+  },
+  {
+    key: "cert-bifma-level",
+    certBadge: "BIFMA LEVEL",
+    label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)",
+    exactUrl: "https://level.bifma.org/?brand-name=Durian"
+  },
+  {
+    key: "cert-griha",
+    certBadge: "GRIHA V 2019",
+    label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)",
+    exactUrl: "https://grihaindia.org/node/928?all=1"
+  },
+  {
+    key: "cert-greenco-silver",
+    certBadge: "CII GreenCo Silver",
+    label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)",
+    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
+  }
+];
 
-const TOPIC_CATALOG = {
-  Certifications: [
-    { key: "cert-bifma-compliant", certBadge: "BIFMA Compliant", label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)" },
-    { key: "cert-greenguard-gold", certBadge: "GREENGUARD Gold", label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)" },
-    { key: "cert-greenpro", certBadge: "CII GreenPro", label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)" },
-    { key: "cert-bifma-level", certBadge: "BIFMA LEVEL", label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)" },
-    { key: "cert-griha", certBadge: "GRIHA V 2019", label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)" },
-    { key: "cert-aiota", certBadge: "AIOTA Certified", label: "AIOTA Office Furniture Certification (occupational therapy ergonomic alignment for posture and comfort)" },
-    { key: "cert-greenco-silver", certBadge: "CII GreenCo Silver", label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)" },
-    { key: "cert-fsc-pefc", certBadge: "FSC & PEFC", label: "FSC (FSC-C095259) & PEFC Chain-of-Custody (traceable, responsibly sourced timber and wood panels)" }
-  ],
-  Sustainability: [
-    { key: "sust-indoor-air", certBadge: "GREENGUARD Gold", label: "Low-VOC Indoor Air Quality in Air-Conditioned Corporate Offices" },
-    { key: "sust-green-building-credits", certBadge: "GRIHA V 2019", label: "How Verified Ecolabelled Furniture Simplifies GRIHA & IGBC Green Building Fit-Outs" },
-    { key: "sust-responsible-wood", certBadge: "FSC & PEFC", label: "Chain-of-Custody Timber Sourcing (FSC & PEFC) in Commercial Interiors" },
-    { key: "sust-modular-longevity", certBadge: "CII GreenPro", label: "Extending Furniture Lifecycles Through Modular Reconfiguration & Structural Durability" }
-  ],
-  "Thought Leadership": [
-    { key: "tl-ai-floorplates", certBadge: "WORKPLACE INSIGHTS", label: "How AI-Augmented Work Is Changing Office Space Variety & Privacy Needs in India" },
-    { key: "tl-multishift-gcc", certBadge: "GCC WORKPLACES", label: "Designing 24/7 GCC & IT Operations Floorplates for Round-the-Clock Durability & Shift Handovers" },
-    { key: "tl-acoustic-wellbeing", certBadge: "ACOUSTIC ZONING", label: "Why Acoustic Zoning Matters More Than Open Desk Density for Cognitive Focus" },
-    { key: "tl-procurement-governance", certBadge: "PROCUREMENT STRATEGY", label: "Moving Beyond Price-Per-Seat: Lifecycle Cost & Compliance Governance in Enterprise Fit-Outs" }
-  ],
-  Legacy: [
-    { key: "leg-manufacturing-scale", certBadge: "DURIAN LEGACY", label: "Why Domestic Manufacturing Scale & Quality Control Matter for Pan-India Enterprise Rollouts" },
-    { key: "leg-execution-reliability", certBadge: "TURNKEY EXECUTION", label: "End-to-End Workspace Execution: From Space Planning to On-Time Site Installation" },
-    { key: "leg-institutional-trust", certBadge: "ENTERPRISE TRUST", label: "Supporting India's Banks, IT Campuses & GCCs with Long-Term After-Sales Infrastructure" }
-  ]
-};
-
-const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knoll|Okamura|Kokuyo|Vitra|Godrej Interio|Featherlite|Wipro Furniture|AFC India|AFC)\b/gi;
+const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knoll|Okamura|Kokuyo|Vitra|Godrej Interio|Featherlite|Wipro Furniture|AFC India|AFC Furniture Solutions|AFC|GroundLab)\b/gi;
 const UNVERIFIED_CLAIMS_REGEX = /\b(ISO\s*9001|ISO\s*14001|ISO\s*45001|ISO\s*50001|ISO\s*13485|ISO\s*37001|BIS\s*1763\d|SEFA\s*8M|SEFA\s*10|CDSCO|CE\s*Mark|Sedex|ZED\s*Bronze|ZED\s*Gold|India\s*Design\s*Mark|Indoor\s*Advantage\s*Gold)\b/i;
 const RAW_MM_DIMENSION_REGEX = /\b\d{3,4}\s*(?:[-–]\s*\d{3,4}\s*)?mm\b/i;
+
+const GENERIC_HUB_SLUGS = new Set([
+  "blog", "blogs", "news", "insights", "insights-research", "people-planet",
+  "research", "resources", "articles", "publications", "products", "catalog",
+  "categories", "category", "en", "asia-en", "in", "topics", "privacy", "design"
+]);
 
 const POST_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -142,30 +138,159 @@ function formatHashtags(rawTags) {
   return unique.slice(0, 5).join(" ");
 }
 
-function isExactArticleOrDeepUrl(rawUrl) {
+function isStrictExactArticleUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
     if (!/^https?:$/i.test(parsed.protocol)) return false;
-    const pathParts = parsed.pathname.split("/").filter(Boolean);
-    if (pathParts.length === 0) return false;
-    if (pathParts.length === 1 && pathParts[0].toLowerCase() === "blog") return false;
-    return true;
+    if (/vertexaisearch\.cloud\.google\.com/i.test(parsed.hostname)) return false;
+
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    if (parts.length === 0) return false;
+
+    const lastPart = parts[parts.length - 1].toLowerCase();
+    if (GENERIC_HUB_SLUGS.has(lastPart)) return false;
+
+    const hasDeepArticleSlug = /[a-z0-9]+-[a-z0-9-]+/i.test(lastPart);
+    const hasNumericId = /^\d+$/.test(lastPart);
+    const hasFilterQuery = parsed.search.length > 2;
+
+    return hasDeepArticleSlug || hasNumericId || hasFilterQuery;
   } catch (_) {
     return false;
   }
 }
 
-function resolveExactSourceUrl(sources = [], topic = {}) {
-  const exactMatch = (sources || []).find(s => isExactArticleOrDeepUrl(s.url));
-  if (exactMatch) {
-    return {
-      url: exactMatch.url,
-      title: exactMatch.title || topic.label || "Researched Reference"
-    };
+function computeSeoGeoScore(post) {
+  const heading = String(post.heading || "");
+  const body = String(post.body || "");
+  const tags = String(post.hashtags || "");
+  const sourceUrl = String(post.sourceUrl || "");
+
+  let seoScore = heading.length >= 28 && heading.length <= 85 ? 15 : 8;
+  const paragraphs = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const avgParaLen = paragraphs.length ? body.length / paragraphs.length : body.length;
+  seoScore += paragraphs.length >= 5 && avgParaLen <= 165 ? 15 : 7;
+  if (/\?\s*$/.test(body.trim())) seoScore += 10;
+  const tagCount = tags.split(/\s+/).filter(t => t.startsWith("#")).length;
+  seoScore += tagCount >= 4 && tagCount <= 5 ? 10 : 5;
+
+  let geoScore = 0;
+  if (/durian workspaces/i.test(body) || /#durianworkspaces/i.test(tags)) geoScore += 15;
+  if (/\b(India|Indian|GCC|GCCs|enterprise|workplace|ergonomic|BIFMA|GREENGUARD|GreenPro|GRIHA|AIOTA|FSC|PEFC|GreenCo)\b/i.test(body)) geoScore += 15;
+  if (isStrictExactArticleUrl(sourceUrl)) geoScore += 12;
+  if (body.length >= 450 && body.length <= 980) geoScore += 8;
+
+  const total = Math.min(100, seoScore + geoScore);
+  const grade = total >= 90 ? "A+" : total >= 82 ? "A" : total >= 74 ? "B+" : "B";
+  return { total, seoScore, geoScore, grade };
+}
+
+function decodeHtmlEntities(str = "") {
+  return str
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&ndash;|&mdash;/gi, "-")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+}
+
+async function fetchHtml(url) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; DurianWorkspacesResearchBot/1.0)"
+      }
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (err) {
+    console.warn(`Fetch failed for ${url}: ${err.message}`);
+    return null;
   }
+}
+
+// Dynamically crawls EVERY hub URL & direct URL in knowledge.referenceResearchUrls
+async function crawlSubpageArticles(knowledge) {
+  const refs = Array.isArray(knowledge.referenceResearchUrls) ? knowledge.referenceResearchUrls : [];
+  const discovered = new Set();
+
+  for (const ref of refs) {
+    if (isStrictExactArticleUrl(ref)) {
+      discovered.add(ref);
+      continue;
+    }
+    console.log(`Crawling hub page for sub-articles: ${ref}`);
+    const html = await fetchHtml(ref);
+    if (!html) continue;
+
+    let baseParsed;
+    try {
+      baseParsed = new URL(ref);
+    } catch (_) {
+      continue;
+    }
+
+    const hrefRegex = /href=["']([^"'#]+)["']/gi;
+    let match;
+    while ((match = hrefRegex.exec(html)) !== null) {
+      try {
+        const resolved = new URL(match[1], ref);
+        resolved.hash = "";
+        resolved.search = "";
+        if (resolved.hostname !== baseParsed.hostname) continue;
+        const cleanUrl = resolved.toString();
+        if (isStrictExactArticleUrl(cleanUrl)) {
+          discovered.add(cleanUrl);
+        }
+      } catch (_) {}
+    }
+  }
+
+  console.log(`Discovered ${discovered.size} individual subpage articles across all configured links.`);
+  return Array.from(discovered);
+}
+
+async function readFullArticleFromUrl(articleUrl) {
+  const html = await fetchHtml(articleUrl);
+  if (!html) return null;
+
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const rawTitle = decodeHtmlEntities((h1Match?.[1] || titleMatch?.[1] || "").replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const cleanedBodyHtml = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+    .replace(/<footer[\s\S]*?<\/footer>/gi, " ")
+    .replace(/<header[\s\S]*?<\/header>/gi, " ");
+
+  const paragraphs = [];
+  const pRegex = /<(?:p|h2|h3|li)[^>]*>([\s\S]*?)<\/(?:p|h2|h3|li)>/gi;
+  let m;
+  while ((m = pRegex.exec(cleanedBodyHtml)) !== null) {
+    const line = decodeHtmlEntities(m[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+    if (line.length >= 45 && line.length <= 900) {
+      paragraphs.push(line);
+    }
+  }
+
+  const fullText = paragraphs.slice(0, 28).join("\n\n");
+  if (fullText.length < 300) return null;
+
   return {
-    url: EXACT_FALLBACK_URLS[topic.key] || "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
-    title: topic.label || "Researched Reference"
+    url: articleUrl,
+    title: sanitizeBrandCopy(rawTitle || articleUrl),
+    content: fullText.slice(0, 6500)
   };
 }
 
@@ -191,19 +316,6 @@ function isTooSimilar(candidateHeading, existingPosts) {
     if (overlap / Math.max(candWords.size, oldWords.size) >= 0.65) return true;
   }
   return false;
-}
-
-function extractGroundingSources(data) {
-  const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-  const urls = [];
-  for (const ch of chunks) {
-    const uri = ch?.web?.uri;
-    const title = ch?.web?.title || "";
-    if (uri && /^https?:\/\//i.test(uri) && !urls.some(u => u.url === uri)) {
-      urls.push({ url: uri, title });
-    }
-  }
-  return urls;
 }
 
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
@@ -240,13 +352,11 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
         ?.map(p => p.text || "")
         .join("\n")
         .trim();
-      const sources = extractGroundingSources(data);
       if (!text) continue;
 
       return {
         parsed: schema ? JSON.parse(text) : null,
-        text,
-        sources
+        text
       };
     } catch (err) {
       console.warn(`Model ${model} error: ${err.message}`);
@@ -255,12 +365,15 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
   return null;
 }
 
-async function checkPass1Compliance(draft, pillar, knowledge) {
+async function checkPass1Compliance(draft, pillar, sourceUrl, knowledge) {
   const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
   const hasProducts = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
 
   if (pillar === "Product Spotlight" && !hasProducts) {
     return { passed: false, reason: "Product Spotlight is locked until real product data is provided." };
+  }
+  if (!isStrictExactArticleUrl(sourceUrl)) {
+    return { passed: false, reason: `Source URL (${sourceUrl}) is not a strict specific article/page URL.` };
   }
   if (BLOCKED_COMPETITORS.test(fullText)) {
     BLOCKED_COMPETITORS.lastIndex = 0;
@@ -286,7 +399,7 @@ async function checkPass1Compliance(draft, pillar, knowledge) {
   return res?.parsed || { passed: true, reason: "OK" };
 }
 
-async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existingPosts) {
+async function checkPass2FocusAndOriginality(draft, topicLabel, existingPosts) {
   if (isTooSimilar(draft.heading, existingPosts)) {
     return { passed: false, reason: "Heading is too similar to an existing post." };
   }
@@ -294,7 +407,7 @@ async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existing
     [
       "CHECK 2 OF 3 (Single-Focus & Crisp Editorial Length Gate): Verify this post covers ONE clear angle/certification cleanly.",
       `Assigned topic: "${topicLabel}".`,
-      "Fail if it bundles multiple unrelated certifications ('khichdi') or writes bloated, long-winded paragraphs.",
+      "Fail if it bundles multiple unrelated certifications ('khichdi') or writes bloated paragraphs.",
       JSON.stringify(draft)
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
@@ -304,7 +417,7 @@ async function checkPass2FocusAndOriginality(draft, pillar, topicLabel, existing
 
 async function checkPass3PillarFit(draft, pillar) {
   if (draft.body.length < 320 || draft.body.length > 1150) {
-    return { passed: false, reason: `Body length (${draft.body.length} chars) must stay concise (320-1150 chars) like a crisp LinkedIn post.` };
+    return { passed: false, reason: `Body length (${draft.body.length} chars) must stay concise (320-1150 chars).` };
   }
   const res = await callGemini(
     [
@@ -335,46 +448,110 @@ async function checkPass3PillarFit(draft, pillar) {
     ? existing
     : existing.filter(p => p.pillar !== "Product Spotlight");
 
-  const startIdx = cleanExisting[0]?.pillar && activePillars.includes(cleanExisting[0].pillar)
-    ? (activePillars.indexOf(cleanExisting[0].pillar) + 1) % activePillars.length
-    : 0;
+  if (TARGET_PILLAR === "Product Spotlight" && !hasProductData) {
+    console.error("ERROR: Product Spotlight is locked until productCatalog data is uploaded.");
+    process.exit(1);
+  }
 
-  const pillarsToGenerate = Array.from({ length: POSTS_PER_RUN }, (_, i) =>
-    activePillars[(startIdx + i) % activePillars.length]
-  );
+  const discoveredSubpages = await crawlSubpageArticles(knowledge);
+  const usedUrls = new Set(cleanExisting.map(p => p.sourceUrl).filter(Boolean));
+  const unreadSubpages = discoveredSubpages.filter(u => !usedUrls.has(u));
+  const candidateArticlePool = unreadSubpages.length > 0 ? unreadSubpages : discoveredSubpages;
+
+  let pillarsToGenerate = [];
+  if (TARGET_PILLAR && activePillars.includes(TARGET_PILLAR)) {
+    pillarsToGenerate = [TARGET_PILLAR];
+  } else {
+    const startIdx = cleanExisting[0]?.pillar && activePillars.includes(cleanExisting[0].pillar)
+      ? (activePillars.indexOf(cleanExisting[0].pillar) + 1) % activePillars.length
+      : 0;
+    pillarsToGenerate = Array.from({ length: POSTS_PER_RUN }, (_, i) =>
+      activePillars[(startIdx + i) % activePillars.length]
+    );
+  }
 
   const addedPosts = [];
+  let articleCursor = 0;
 
   for (let i = 0; i < pillarsToGenerate.length; i++) {
     const pillar = pillarsToGenerate[i];
     const combinedHistory = [...addedPosts, ...cleanExisting];
-    const options = TOPIC_CATALOG[pillar] || [];
-    const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
-    const topic = options
-      .slice()
-      .sort((a, b) => {
-        const scoreA = recentKeys.indexOf(a.key) === -1 ? 9999 : recentKeys.indexOf(a.key);
-        const scoreB = recentKeys.indexOf(b.key) === -1 ? 9999 : recentKeys.indexOf(b.key);
-        return scoreB - scoreA;
-      })[0] || { key: `${pillar.toLowerCase()}-general`, certBadge: pillar, label: pillar };
-
     const recentHeadings = combinedHistory.slice(0, 35).map(p => `- ${p.heading}`).join("\n");
-    const refUrls = Array.isArray(knowledge.referenceResearchUrls) && knowledge.referenceResearchUrls.length > 0
-      ? `Reference pages to inspect for framing & insights (never name competitor brands): ${knowledge.referenceResearchUrls.join(", ")}.`
-      : "";
 
-    console.log(`[${i + 1}/${pillarsToGenerate.length}] Researching [${pillar}] -> ${topic.key}...`);
-    const researchResult = await callGemini(
+    let exactSourceUrl = "";
+    let exactSourceTitle = "";
+    let topicKey = "";
+    let certBadge = pillar;
+    let topicLabel = "";
+    let articleBodyForExtraction = "";
+
+    if (CUSTOM_URL && i === 0) {
+      if (!isStrictExactArticleUrl(CUSTOM_URL)) {
+        console.error(`ERROR: CUSTOM_URL (${CUSTOM_URL}) must be a specific article/page URL.`);
+        process.exit(1);
+      }
+      const loaded = await readFullArticleFromUrl(CUSTOM_URL);
+      if (!loaded) {
+        console.error(`ERROR: Could not extract readable article text from ${CUSTOM_URL}.`);
+        process.exit(1);
+      }
+      exactSourceUrl = loaded.url;
+      exactSourceTitle = loaded.title;
+      topicKey = `custom-${path.basename(new URL(loaded.url).pathname).slice(0, 40)}`;
+      certBadge = pillar.toUpperCase();
+      topicLabel = loaded.title;
+      articleBodyForExtraction = loaded.content;
+    } else if (pillar === "Certifications") {
+      const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
+      const certItem = CERTIFICATION_SOURCES
+        .slice()
+        .sort((a, b) => {
+          const scoreA = recentKeys.indexOf(a.key) === -1 ? 9999 : recentKeys.indexOf(a.key);
+          const scoreB = recentKeys.indexOf(b.key) === -1 ? 9999 : recentKeys.indexOf(b.key);
+          return scoreB - scoreA;
+        })[0];
+
+      exactSourceUrl = certItem.exactUrl;
+      exactSourceTitle = certItem.label;
+      topicKey = certItem.key;
+      certBadge = certItem.certBadge;
+      topicLabel = certItem.label;
+      articleBodyForExtraction = `Verified Credential Focus: ${certItem.label}. Registry URL: ${certItem.exactUrl}.`;
+    } else {
+      let loadedArticle = null;
+      while (articleCursor < candidateArticlePool.length && !loadedArticle) {
+        const nextUrl = candidateArticlePool[articleCursor++];
+        if (addedPosts.some(p => p.sourceUrl === nextUrl)) continue;
+        console.log(`Reading full subpage article: ${nextUrl}`);
+        loadedArticle = await readFullArticleFromUrl(nextUrl);
+      }
+
+      if (!loadedArticle) {
+        console.warn(`No readable unread subpage article left for [${pillar}]; skipping.`);
+        continue;
+      }
+
+      exactSourceUrl = loadedArticle.url;
+      exactSourceTitle = loadedArticle.title;
+      topicKey = `article-${path.basename(new URL(loadedArticle.url).pathname).slice(0, 40)}`;
+      certBadge = pillar.toUpperCase();
+      topicLabel = loadedArticle.title;
+      articleBodyForExtraction = loadedArticle.content;
+    }
+
+    console.log(`[${i + 1}/${pillarsToGenerate.length}] Extracting insights from [${exactSourceUrl}] for ${pillar}...`);
+    const insightRes = await callGemini(
       [
-        `Search commercial interior websites, standards bodies, and LinkedIn style B2B posts about: "${topic.label}".`,
-        refUrls,
-        "Summarize the core insight in 3 short points. Do NOT include competitor brand names or product millimeter specs."
-      ].join("\n"),
-      { useSearch: true, temperature: 0.3 }
+        `Read the following extracted article text from ${exactSourceUrl}:`,
+        articleBodyForExtraction,
+        "Summarize the 3 most useful, non-branded workplace insights and buyer takeaways in crisp bullet points. Strip out ALL competitor brand names, proprietary product names, and raw millimeter dimensions."
+      ].join("\n\n"),
+      { useSearch: false, temperature: 0.25 }
     );
 
-    const webBrief = researchResult?.text || "Focus on practical workspace outcomes and verified standards.";
-    const resolvedSource = resolveExactSourceUrl(researchResult?.sources, topic);
+    const extractedInsights = sanitizeBrandCopy(
+      insightRes?.text || `Extracted insights from ${exactSourceTitle}.`
+    );
 
     let feedbackNotes = "";
     let approvedPost = null;
@@ -382,12 +559,14 @@ async function checkPass3PillarFit(draft, pillar) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const writePrompt = [
         "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
-        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" focusing ONLY on: "${topic.label}".`,
+        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the extracted article insights below.`,
+        `Exact Source Article URL: ${exactSourceUrl}`,
+        `Source Article Title: "${exactSourceTitle}"`,
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
         "STRICT RULES:",
         "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
-        "2. ONE FOCUS PER POST: Do not mix multiple certifications or unrelated topics ('no khichdi').",
+        "2. ONE FOCUS PER POST: Stay focused on one clear idea or single certification ('no khichdi').",
         "3. ZERO COMPETITOR NAMES & NO INVENTED SPECS: Never name competitors or claim unverified ISO/BIS/SEFA/ZED/Sedex credentials.",
         "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
         "5. CAMPAIGN CREATIVE FIELDS:",
@@ -396,7 +575,7 @@ async function checkPass3PillarFit(draft, pillar) {
         "   - creativeSubtext: Crisp 1-sentence subtext (max 115 chars) for the creative poster.",
         "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
         feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
-        "Live Web Research:\n" + webBrief,
+        "Extracted Insights from Exact Article:\n" + extractedInsights,
         "Verified Brand Knowledge:\n" + JSON.stringify(knowledge),
         "Recent Headings:\n" + recentHeadings
       ].filter(Boolean).join("\n\n");
@@ -416,18 +595,18 @@ async function checkPass3PillarFit(draft, pillar) {
         body: sanitizeBrandCopy(draftRaw.body),
         hashtags: formatHashtags(sanitizeBrandCopy(draftRaw.hashtags)),
         creativeHeroHeadline: sanitizeBrandCopy(draftRaw.creativeHeroHeadline || draftRaw.heading),
-        creativeBadgeTitle: sanitizeBrandCopy(draftRaw.creativeBadgeTitle || topic.certBadge || pillar),
+        creativeBadgeTitle: sanitizeBrandCopy(draftRaw.creativeBadgeTitle || certBadge),
         creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
       };
 
-      const c1 = await checkPass1Compliance(candidate, pillar, knowledge);
+      const c1 = await checkPass1Compliance(candidate, pillar, exactSourceUrl, knowledge);
       if (!c1.passed) {
         feedbackNotes = `Check 1 failed: ${c1.reason}`;
         console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
         continue;
       }
 
-      const c2 = await checkPass2FocusAndOriginality(candidate, pillar, topic.label, combinedHistory);
+      const c2 = await checkPass2FocusAndOriginality(candidate, topicLabel, combinedHistory);
       if (!c2.passed) {
         feedbackNotes = `Check 2 failed: ${c2.reason}`;
         console.warn(`Attempt ${attempt} [${pillar}] failed Check 2: ${c2.reason}`);
@@ -444,20 +623,22 @@ async function checkPass3PillarFit(draft, pillar) {
       const stamps = formatTimestamps(new Date(Date.now() + i * 1000));
       approvedPost = {
         id: `dw-${Date.now()}-${i}`,
-        topicKey: topic.key,
-        certBadge: topic.certBadge || pillar,
-        sourceUrl: resolvedSource.url,
-        sourceTitle: resolvedSource.title,
+        topicKey,
+        certBadge,
+        sourceUrl: exactSourceUrl,
+        sourceTitle: exactSourceTitle,
+        extractedInsights,
         checkedTimes: 3,
         ...candidate,
         ...stamps
       };
+      approvedPost.seoGeo = computeSeoGeoScore(approvedPost);
       break;
     }
 
     if (approvedPost) {
       addedPosts.push(approvedPost);
-      console.log(`3x-Checked & Approved [${pillar}]: ${approvedPost.heading} | Source: ${approvedPost.sourceUrl}`);
+      console.log(`3x-Checked & Approved [${pillar}] (SEO/GEO ${approvedPost.seoGeo.total}/100): ${approvedPost.heading} | Read From: ${approvedPost.sourceUrl}`);
     } else {
       console.warn(`Skipped [${pillar}] after failing the 3-check gate.`);
     }
