@@ -379,12 +379,11 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
   return null;
 }
 
-async function checkPass1Compliance(draft, pillar, sourceUrl, knowledge) {
+async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts) {
   const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
-  const hasProducts = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
 
   if (pillar === "Product Spotlight" && !hasProducts) {
-    return { passed: false, reason: "Product Spotlight is locked until real product data is provided." };
+    return { passed: false, reason: "Product Spotlight requires spec-verified promoted products." };
   }
   if (!isStrictFinalArticleUrl(sourceUrl)) {
     return { passed: false, reason: `Source URL (${sourceUrl}) is not a strict final article/registry URL.` };
@@ -399,7 +398,7 @@ async function checkPass1Compliance(draft, pillar, sourceUrl, knowledge) {
     return { passed: false, reason: "Mentions an unverified tracker item (ISO/BIS/SEFA/ZED/Sedex)." };
   }
   if (!hasProducts && RAW_MM_DIMENSION_REGEX.test(fullText)) {
-    return { passed: false, reason: "Contains raw millimeter measurements before product catalogue is uploaded." };
+    return { passed: false, reason: "Contains raw millimeter measurements before verified product specs are available." };
   }
 
   const res = await callGemini(
@@ -444,43 +443,65 @@ async function checkPass3PillarFit(draft, pillar) {
   return res?.parsed || { passed: true, reason: "OK" };
 }
 
-async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", hasProducts = false) {
+async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", featuredProduct = null) {
+  const isProductPost = post.pillar === "Product Spotlight" && Boolean(featuredProduct);
+
+  const productSpecSummary = featuredProduct
+    ? [
+        `Durian Workspaces Parent Line: ${featuredProduct.parentName}`,
+        `Category: ${featuredProduct.categoryLevel1} — ${featuredProduct.categoryLevel2}`,
+        featuredProduct.material ? `Material: ${featuredProduct.material}` : "",
+        featuredProduct.colour ? `Colour: ${featuredProduct.colour}` : "",
+        Array.isArray(featuredProduct.features) && featuredProduct.features.length
+          ? `Verified Features: ${featuredProduct.features.join(", ")}`
+          : ""
+      ].filter(Boolean).join(" | ")
+    : "";
+
   const plannerPrompt = [
     "You are an architectural art director for Durian Workspaces, a minimal luxury commercial office brand in India.",
-    "Translate this specific article's core workplace theme into ONE concrete, pure architectural spatial scene.",
-    `Pillar: "${post.pillar}"`,
-    `Article Title: "${post.sourceTitle || post.heading}"`,
-    `Post Headline: "${post.heading}"`,
-    `Article Insights: "${post.extractedInsights || post.body}"`,
-    hasProducts
-      ? "Describe the verified Durian Workspaces product setup aligned with this post."
+    isProductPost
+      ? [
+          "Describe ONE clean studio photograph featuring ONLY this verified Durian Workspaces product line from the official catalogue:",
+          productSpecSummary,
+          `Editorial Context: "${post.heading}" — ${post.creativeSubtext || ""}`,
+          "Output ONLY a concise 2-sentence description of the product form, finish, and studio placement (no text, no badges, no watermarks)."
+        ].join("\n")
       : [
+          "Translate this specific article's core workplace theme into ONE concrete, pure architectural spatial scene.",
+          `Pillar: "${post.pillar}"`,
+          `Article Title: "${post.sourceTitle || post.heading}"`,
+          `Post Headline: "${post.heading}"`,
+          `Article Insights: "${post.extractedInsights || post.body}"`,
           "STRICT PHASE-1 NO-PRODUCT RULE:",
           "- ABSOLUTELY NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO workstations.",
           "- Describe ONLY pure architectural geometry, permanent building materials (travertine, matte architectural plaster, warm FSC oak louvers, acoustic wall baffles, recessed linear light channels, stepped stone terracing), and directional daylight.",
-          "- Make the architectural scene directly reflect the specific article topic (e.g., layered acoustic wall baffles & quiet architectural corridor for focus/privacy; monumental travertine columns & linear clerestory light for legacy/permanence; sunlit architectural plaster wall with integrated biophilic greenery niche for sustainability/indoor air quality)."
-        ].join("\n"),
-    "Output ONLY a concise 2-sentence description of the architectural materials, spatial volume, and light (no intro, no furniture, no text/logo instructions)."
+          "- Make the architectural scene directly reflect the specific article topic.",
+          "Output ONLY a concise 2-sentence description of the architectural materials, spatial volume, and light (no intro, no furniture, no text/logo instructions)."
+        ].join("\n")
   ].join("\n\n");
 
   const planRes = await callGemini(plannerPrompt, { useSearch: false, temperature: 0.5 });
   const spatialConcept = sanitizeBrandCopy(
-    planRes?.text || "Sculptural matte light-grey architectural wall planes with recessed linear daylight channels and warm natural oak louvers."
+    planRes?.text ||
+      (isProductPost
+        ? `Minimalist studio view of the ${featuredProduct.parentName} ${featuredProduct.categoryLevel2.toLowerCase()} in clean architectural lighting.`
+        : "Sculptural matte light-grey architectural wall planes with recessed linear daylight channels and warm natural oak louvers.")
   );
 
   return [
-    "Minimal luxury commercial architectural photography in a 1:1 square layout.",
+    "Minimal luxury commercial architectural and studio photography in a 1:1 square layout.",
     `Subject (positioned seamlessly on the right half of the frame without any boxed border): ${spatialConcept}`,
     `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
-    hasProducts
-      ? "Strict Rules: NO competitor branding, NO embedded text, NO letters, NO numbers, NO watermarks."
+    isProductPost
+      ? "Strict Rules: NO competitor brand names, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
       : "Strict Rules: NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
   ].join(" ");
 }
 
-async function generateArticleCreative(post, hasProducts = false) {
+async function generateArticleCreative(post, featuredProduct = null) {
   fs.mkdirSync(CREATIVES_DIR, { recursive: true });
-  const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", hasProducts);
+  const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", featuredProduct);
 
   for (const model of IMAGE_MODELS) {
     try {
@@ -528,9 +549,18 @@ async function generateArticleCreative(post, hasProducts = false) {
     : [];
   const knowledge = fs.existsSync(KNOWLEDGE_PATH)
     ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"))
-    : { brand: "Durian Workspaces", note: "No separate product list uploaded yet." };
+    : { brand: "Durian Workspaces", productCatalog: [] };
 
-  const hasProductData = Array.isArray(knowledge.productCatalog) && knowledge.productCatalog.length > 0;
+  const verifiedProductCatalog = Array.isArray(knowledge.productCatalog)
+    ? knowledge.productCatalog.filter(
+        item => item && item.promotedOnLinkedIn === true && item.catalogueSpecsUploaded === true
+      )
+    : [];
+
+  const hasProductData =
+    knowledge.productCatalogLockedUntilCatalogueUpload !== true &&
+    verifiedProductCatalog.length > 0;
+
   const activePillars = hasProductData
     ? ALL_FIVE_PILLARS
     : ALL_FIVE_PILLARS.filter(p => p !== "Product Spotlight");
@@ -540,7 +570,7 @@ async function generateArticleCreative(post, hasProducts = false) {
     : existing.filter(p => p.pillar !== "Product Spotlight");
 
   if (TARGET_PILLAR === "Product Spotlight" && !hasProductData) {
-    console.error("ERROR: Product Spotlight is locked until productCatalog data is uploaded.");
+    console.error("ERROR: Product Spotlight requires catalogue-verified promoted products.");
     process.exit(1);
   }
 
@@ -575,6 +605,7 @@ async function generateArticleCreative(post, hasProducts = false) {
     let certBadge = pillar;
     let topicLabel = "";
     let articleBodyForExtraction = "";
+    let featuredProduct = null;
 
     if (CUSTOM_URL && i === 0) {
       if (!isStrictFinalArticleUrl(CUSTOM_URL)) {
@@ -592,6 +623,41 @@ async function generateArticleCreative(post, hasProducts = false) {
       certBadge = pillar.toUpperCase();
       topicLabel = loaded.title;
       articleBodyForExtraction = loaded.content;
+    } else if (pillar === "Product Spotlight") {
+      const recentProdIds = combinedHistory.map(p => p.featuredProductId).filter(Boolean);
+      featuredProduct =
+        verifiedProductCatalog
+          .slice()
+          .sort((a, b) => {
+            const idxA = recentProdIds.indexOf(a.id);
+            const idxB = recentProdIds.indexOf(b.id);
+            const scoreA = idxA === -1 ? 9999 : idxA;
+            const scoreB = idxB === -1 ? 9999 : idxB;
+            return scoreB - scoreA;
+          })[0] || null;
+
+      let loadedArticle = null;
+      while (articleCursor < candidateArticlePool.length && !loadedArticle) {
+        const nextUrl = candidateArticlePool[articleCursor++];
+        if (addedPosts.some(p => p.sourceUrl === nextUrl)) continue;
+        loadedArticle = await readFullArticleFromUrl(nextUrl);
+      }
+
+      exactSourceUrl = loadedArticle?.url || "https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours";
+      exactSourceTitle = `${featuredProduct.parentName} (${featuredProduct.categoryLevel2}) — ${loadedArticle?.title || "Commercial Seating & Lounge Specification"}`;
+      topicKey = `prod-${featuredProduct.id}`;
+      certBadge = featuredProduct.parentName;
+      topicLabel = `${featuredProduct.parentName} ${featuredProduct.categoryLevel2}`;
+      articleBodyForExtraction = [
+        `Promoted Durian Workspaces Product: ${featuredProduct.parentName} (${featuredProduct.categoryLevel1} / ${featuredProduct.categoryLevel2}).`,
+        featuredProduct.material ? `Material: ${featuredProduct.material}.` : "",
+        featuredProduct.colour ? `Colour: ${featuredProduct.colour}.` : "",
+        Array.isArray(featuredProduct.features) && featuredProduct.features.length
+          ? `Catalogue Features: ${featuredProduct.features.join(", ")}.`
+          : "",
+        featuredProduct.dimensionsMm ? `Catalogue Dimensions: ${featuredProduct.dimensionsMm}.` : "",
+        loadedArticle?.content ? `Workplace Context: ${loadedArticle.content.slice(0, 2200)}` : ""
+      ].filter(Boolean).join(" ");
     } else if (pillar === "Certifications") {
       const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
       const certItem = CERTIFICATION_SOURCES
@@ -633,14 +699,14 @@ async function generateArticleCreative(post, hasProducts = false) {
     console.log(`[${i + 1}/${pillarsToGenerate.length}] Extracting generalized editorial brief from [${exactSourceUrl}] for ${pillar}...`);
     const insightRes = await callGemini(
       [
-        `Read this extracted article text from ${exactSourceUrl}:`,
+        `Read this extracted source text from ${exactSourceUrl}:`,
         articleBodyForExtraction,
         TOPIC_HINT && i === 0 ? `Editorial Angle Hint from User: "${TOPIC_HINT}"` : "",
-        "Rewrite the core workplace takeaways so they are 100% generalized, copyright-safe for any commercial workspace furniture brand, and written in crisp, simple, top-notch editorial English.",
+        "Rewrite the core workplace takeaways so they are 100% copyright-safe for Durian Workspaces and written in crisp, simple, natural editorial English.",
         "Rules:",
         "- Write 3 short, clear bullet points in plain, natural words (no jargon, no stiff corporate filler).",
-        "- Generalize every idea so it applies broadly to modern offices and commercial workspaces.",
-        "- Strip out ALL competitor brand names, proprietary product names, and raw millimeter dimensions."
+        "- For Product Spotlight, reference ONLY the verified product name, category, and catalogue attributes provided above.",
+        "- Strip out ALL competitor brand names and unverified certifications."
       ].filter(Boolean).join("\n\n"),
       { useSearch: false, temperature: 0.35 }
     );
@@ -655,25 +721,31 @@ async function generateArticleCreative(post, hasProducts = false) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const writePrompt = [
         "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
-        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the generalized editorial brief below.`,
-        `Final Source Article URL: ${exactSourceUrl}`,
-        `Source Article Title: "${exactSourceTitle}"`,
+        `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the editorial brief below.`,
+        `Final Source URL: ${exactSourceUrl}`,
+        `Source Title: "${exactSourceTitle}"`,
         TOPIC_HINT && i === 0 ? `Requested Angle Hint: "${TOPIC_HINT}"` : "",
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
         "STRICT RULES:",
         "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
-        "2. ONE FOCUS PER POST: Stay focused on one clear idea or single certification ('no khichdi').",
-        "3. UNIVERSAL WORKSPACE ALIGNMENT: Make sure the insight fits Durian Workspaces naturally—zero competitor names, zero proprietary competitor product terms, zero unverified ISO/BIS/SEFA/ZED/Sedex claims.",
+        "2. ONE FOCUS PER POST: Stay focused on one clear idea, product line, or single certification ('no khichdi').",
+        "3. UNIVERSAL WORKSPACE ALIGNMENT: Zero competitor names, zero unverified ISO/BIS/SEFA/ZED/Sedex claims.",
         "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
         "5. CAMPAIGN CREATIVE FIELDS:",
-        "   - creativeHeroHeadline: Short 4-7 word poster headline (e.g., 'Designed for Better Indoor Air.').",
-        "   - creativeBadgeTitle: Short badge title (e.g., 'GREENGUARD Gold Certified').",
+        "   - creativeHeroHeadline: Short 4-7 word poster headline.",
+        "   - creativeBadgeTitle: Short badge title.",
         "   - creativeSubtext: Crisp 1-sentence subtext (max 115 chars) for the creative poster.",
         "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
         feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
-        "Generalized Editorial Brief from Final Article:\n" + extractedInsights,
-        "Verified Brand Knowledge:\n" + JSON.stringify(knowledge),
+        "Editorial Brief:\n" + extractedInsights,
+        "Verified Brand Knowledge:\n" + JSON.stringify({
+          brand: knowledge.brand,
+          parentCompany: knowledge.parentCompany,
+          featuredProduct,
+          verifiedProductCertifications: knowledge.verifiedProductCertifications,
+          confirmedOrganizationalAndErgonomicCredentials: knowledge.confirmedOrganizationalAndErgonomicCredentials
+        }),
         "Recent Headings:\n" + recentHeadings
       ].filter(Boolean).join("\n\n");
 
@@ -696,7 +768,7 @@ async function generateArticleCreative(post, hasProducts = false) {
         creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
       };
 
-      const c1 = await checkPass1Compliance(candidate, pillar, exactSourceUrl, knowledge);
+      const c1 = await checkPass1Compliance(candidate, pillar, exactSourceUrl, Boolean(featuredProduct));
       if (!c1.passed) {
         feedbackNotes = `Check 1 failed: ${c1.reason}`;
         console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
@@ -722,6 +794,8 @@ async function generateArticleCreative(post, hasProducts = false) {
         id: `dw-${Date.now()}-${i}`,
         topicKey,
         certBadge,
+        featuredProductId: featuredProduct ? featuredProduct.id : null,
+        featuredProductName: featuredProduct ? featuredProduct.parentName : null,
         sourceUrl: exactSourceUrl,
         sourceTitle: exactSourceTitle,
         extractedInsights,
@@ -731,8 +805,8 @@ async function generateArticleCreative(post, hasProducts = false) {
       };
       approvedPost.seoGeo = computeSeoGeoScore(approvedPost);
 
-      console.log(`Rendering 1:1 studio architectural creative for [${pillar}]...`);
-      const creativeAsset = await generateArticleCreative(approvedPost, hasProductData);
+      console.log(`Rendering 1:1 studio creative for [${pillar}]...`);
+      const creativeAsset = await generateArticleCreative(approvedPost, featuredProduct);
       approvedPost.imageUrl = creativeAsset.imageUrl;
       approvedPost.imagePrompt = creativeAsset.imagePrompt;
       break;
