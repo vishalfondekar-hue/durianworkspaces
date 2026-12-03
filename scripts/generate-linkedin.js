@@ -3,11 +3,14 @@ const path = require("path");
 
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
+const CREATIVES_DIR = "assets/creatives";
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
 const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
+const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
-const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
 const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
 
 const ALL_FIVE_PILLARS = [
@@ -330,7 +333,7 @@ function isTooSimilar(candidateHeading, existingPosts) {
 }
 
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
-  for (const model of GEMINI_MODELS) {
+  for (const model of TEXT_MODELS) {
     try {
       const payload = {
         contents: [{ parts: [{ text: prompt }] }],
@@ -439,6 +442,83 @@ async function checkPass3PillarFit(draft, pillar) {
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
   return res?.parsed || { passed: true, reason: "OK" };
+}
+
+async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", hasProducts = false) {
+  const plannerPrompt = [
+    "You are an architectural art director for Durian Workspaces, a minimal luxury commercial office brand in India.",
+    "Translate this specific article's core workplace theme into ONE concrete, pure architectural spatial scene.",
+    `Pillar: "${post.pillar}"`,
+    `Article Title: "${post.sourceTitle || post.heading}"`,
+    `Post Headline: "${post.heading}"`,
+    `Article Insights: "${post.extractedInsights || post.body}"`,
+    hasProducts
+      ? "Describe the verified Durian Workspaces product setup aligned with this post."
+      : [
+          "STRICT PHASE-1 NO-PRODUCT RULE:",
+          "- ABSOLUTELY NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO workstations.",
+          "- Describe ONLY pure architectural geometry, permanent building materials (travertine, matte architectural plaster, warm FSC oak louvers, acoustic wall baffles, recessed linear light channels, stepped stone terracing), and directional daylight.",
+          "- Make the architectural scene directly reflect the specific article topic (e.g., layered acoustic wall baffles & quiet architectural corridor for focus/privacy; monumental travertine columns & linear clerestory light for legacy/permanence; sunlit architectural plaster wall with integrated biophilic greenery niche for sustainability/indoor air quality)."
+        ].join("\n"),
+    "Output ONLY a concise 2-sentence description of the architectural materials, spatial volume, and light (no intro, no furniture, no text/logo instructions)."
+  ].join("\n\n");
+
+  const planRes = await callGemini(plannerPrompt, { useSearch: false, temperature: 0.5 });
+  const spatialConcept = sanitizeBrandCopy(
+    planRes?.text || "Sculptural matte light-grey architectural wall planes with recessed linear daylight channels and warm natural oak louvers."
+  );
+
+  return [
+    "Minimal luxury commercial architectural photography in a 1:1 square layout.",
+    `Subject (positioned seamlessly on the right half of the frame without any boxed border): ${spatialConcept}`,
+    `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
+    hasProducts
+      ? "Strict Rules: NO competitor branding, NO embedded text, NO letters, NO numbers, NO watermarks."
+      : "Strict Rules: NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
+  ].join(" ");
+}
+
+async function generateArticleCreative(post, hasProducts = false) {
+  fs.mkdirSync(CREATIVES_DIR, { recursive: true });
+  const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", hasProducts);
+
+  for (const model of IMAGE_MODELS) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseModalities: ["IMAGE"],
+              imageConfig: { aspectRatio: "1:1" }
+            }
+          })
+        }
+      );
+      if (!res.ok) {
+        const errText = await res.text();
+        console.warn(`Image model ${model} returned ${res.status}: ${errText.slice(0, 160)}`);
+        continue;
+      }
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find(p => p.inlineData?.data);
+      if (!imgPart) continue;
+
+      const fileName = `${post.id}.png`;
+      fs.writeFileSync(path.join(CREATIVES_DIR, fileName), Buffer.from(imgPart.inlineData.data, "base64"));
+      return {
+        imageUrl: `/${CREATIVES_DIR}/${fileName}`,
+        imagePrompt: prompt
+      };
+    } catch (err) {
+      console.warn(`Image generation error (${model}): ${err.message}`);
+    }
+  }
+  return { imageUrl: "", imagePrompt: prompt };
 }
 
 (async () => {
@@ -555,12 +635,13 @@ async function checkPass3PillarFit(draft, pillar) {
       [
         `Read this extracted article text from ${exactSourceUrl}:`,
         articleBodyForExtraction,
+        TOPIC_HINT && i === 0 ? `Editorial Angle Hint from User: "${TOPIC_HINT}"` : "",
         "Rewrite the core workplace takeaways so they are 100% generalized, copyright-safe for any commercial workspace furniture brand, and written in crisp, simple, top-notch editorial English.",
         "Rules:",
         "- Write 3 short, clear bullet points in plain, natural words (no jargon, no stiff corporate filler).",
         "- Generalize every idea so it applies broadly to modern offices and commercial workspaces.",
         "- Strip out ALL competitor brand names, proprietary product names, and raw millimeter dimensions."
-      ].join("\n\n"),
+      ].filter(Boolean).join("\n\n"),
       { useSearch: false, temperature: 0.35 }
     );
 
@@ -577,6 +658,7 @@ async function checkPass3PillarFit(draft, pillar) {
         `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the generalized editorial brief below.`,
         `Final Source Article URL: ${exactSourceUrl}`,
         `Source Article Title: "${exactSourceTitle}"`,
+        TOPIC_HINT && i === 0 ? `Requested Angle Hint: "${TOPIC_HINT}"` : "",
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
         "STRICT RULES:",
@@ -648,12 +730,17 @@ async function checkPass3PillarFit(draft, pillar) {
         ...stamps
       };
       approvedPost.seoGeo = computeSeoGeoScore(approvedPost);
+
+      console.log(`Rendering 1:1 studio architectural creative for [${pillar}]...`);
+      const creativeAsset = await generateArticleCreative(approvedPost, hasProductData);
+      approvedPost.imageUrl = creativeAsset.imageUrl;
+      approvedPost.imagePrompt = creativeAsset.imagePrompt;
       break;
     }
 
     if (approvedPost) {
       addedPosts.push(approvedPost);
-      console.log(`3x-Checked & Approved [${pillar}] (SEO/GEO ${approvedPost.seoGeo.total}/100): ${approvedPost.heading} | Final Link: ${approvedPost.sourceUrl}`);
+      console.log(`3x-Checked & Approved [${pillar}] (SEO/GEO ${approvedPost.seoGeo.total}/100): ${approvedPost.heading} | Creative: ${approvedPost.imageUrl || "none"}`);
     } else {
       console.warn(`Skipped [${pillar}] after failing the 3-check gate.`);
     }
