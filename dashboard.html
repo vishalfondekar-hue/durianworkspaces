@@ -110,7 +110,7 @@
       max-width: var(--max);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(175px, 210px) minmax(180px, 1fr) minmax(200px, 1fr) auto auto;
+      grid-template-columns: minmax(195px, 230px) minmax(180px, 1fr) minmax(200px, 1fr) auto auto;
       gap: 10px;
       align-items: end;
     }
@@ -589,7 +589,7 @@
           <option value="Certifications">Certifications</option>
           <option value="Sustainability">Sustainability</option>
           <option value="Legacy">Legacy</option>
-          <option value="Product Spotlight">Product Spotlight (Locked)</option>
+          <option value="Product Spotlight">Product Spotlight (19 Spec-Verified SKUs)</option>
         </select>
       </div>
       <div>
@@ -658,9 +658,9 @@
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
       <div class="canvas-preview-wrap">
-        <img id="renderedAiImg" alt="Gemini AI Architectural Creative" style="width:100%;height:auto;display:none;border:1px solid #cfd5e3;" />
+        <img id="renderedAiImg" alt="Gemini AI Studio Creative" style="width:100%;height:auto;display:none;border:1px solid #cfd5e3;" />
         <div id="aiRenderPlaceholder" style="font-family:'Rubik',sans-serif;font-size:0.84rem;color:#585d70;text-align:center;padding:32px 16px;">
-          Click <strong>Render AI Image</strong> to generate a clean studio architectural visual from this article via Gemini Image API.
+          Click <strong>Render AI Image</strong> to generate a clean studio visual from this article or verified product via Gemini Image API.
         </div>
       </div>
 
@@ -692,7 +692,7 @@
         </div>
 
         <div>
-          <label class="field-label" for="studioPromptInput">Article-Driven Architectural Prompt (Phase 1: No Furniture SKUs)</label>
+          <label class="field-label" for="studioPromptInput">Art Direction Prompt</label>
           <textarea id="studioPromptInput" class="studio-textarea"></textarea>
         </div>
 
@@ -821,12 +821,6 @@
       const topicHint = document.getElementById("genTopicHintInput").value.trim();
       const customUrl = document.getElementById("genCustomUrlInput").value.trim();
 
-      if (pillar === "Product Spotlight") {
-        banner.className = "gen-status-banner visible error";
-        banner.textContent = "Product Spotlight is locked until your Durian Workspaces product catalogue is uploaded.";
-        return;
-      }
-
       if (customUrl && !/^https?:\/\/.+\/.+/i.test(customUrl)) {
         banner.className = "gen-status-banner visible error";
         banner.textContent = "Field 3 must be a full https:// article URL (use Field 2 for topic phrases like '40 years of legacy').";
@@ -896,6 +890,15 @@
         .trim()
         .slice(0, 300);
 
+      if (post.pillar === "Product Spotlight" && post.featuredProductName) {
+        return [
+          "Minimal luxury commercial studio photography in a 1:1 square layout.",
+          `Subject (positioned seamlessly on the right half of the frame without any boxed border): Durian Workspaces ${post.featuredProductName} product line (${topicContext}).`,
+          `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
+          "Strict Rules: NO competitor brand names, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
+        ].join(" ");
+      }
+
       return [
         "Minimal luxury commercial architectural photography in a 1:1 square layout.",
         `Subject (positioned seamlessly on the right half of the frame without any boxed border): pure architectural spatial geometry, permanent materials (travertine, matte architectural plaster, warm natural oak louvers, acoustic wall baffles, recessed linear daylight reveals) interpreting the article theme: ${topicContext}.`,
@@ -957,7 +960,7 @@
       btn.disabled = true;
       btn.textContent = "Rendering AI Image...";
       statusEl.style.color = "#131742";
-      statusEl.textContent = "Generating studio-grade architectural visual via Gemini Image API...";
+      statusEl.textContent = "Generating studio-grade visual via Gemini Image API...";
 
       const models = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
       let rendered = false;
@@ -1130,8 +1133,8 @@
       if (filtered.length === 0 && currentPillar === "Product Spotlight") {
         grid.innerHTML = `
           <div class="empty-state">
-            <h3>Product Spotlight Is Waiting for Your Product Data</h3>
-            <p>Phase 1 locks Product Spotlight until your Durian Workspaces product catalogue is uploaded.</p>
+            <h3>No Product Spotlight Posts Generated Yet</h3>
+            <p>Select <strong>Product Spotlight</strong> in the generator above and click <strong>Research &amp; Generate Post</strong> to generate posts from the 19 spec-verified promoted Durian Workspaces lines.</p>
           </div>
         `;
         return;
@@ -1144,7 +1147,7 @@
           <article class="post-card" data-pillar="${escapeHtml(post.pillar)}">
             <div>
               <div class="meta-row">
-                <span class="pillar-pill">${escapeHtml(post.pillar)}</span>
+                <span class="pillar-pill">${escapeHtml(post.pillar)}${post.featuredProductName ? ` &bull; ${escapeHtml(post.featuredProductName)}` : ""}</span>
                 <span class="stamp-tag">${escapeHtml(formatStamp(post))}</span>
               </div>
               <div class="seogeo-strip">
