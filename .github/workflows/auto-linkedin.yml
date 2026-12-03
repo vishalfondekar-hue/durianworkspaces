@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       pillar:
-        description: "Optional Pillar (Thought Leadership, Certifications, Sustainability, Legacy)"
+        description: "Optional Pillar (Product Spotlight, Thought Leadership, Certifications, Sustainability, Legacy)"
         required: false
         default: ""
       custom_url:
