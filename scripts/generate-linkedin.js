@@ -26,37 +26,37 @@ const CERTIFICATION_SOURCES = [
     key: "cert-bifma-compliant",
     certBadge: "BIFMA Compliant",
     label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)",
-    exactUrl: "https://compliant.bifma.org/?brand-name=DURIAN"
+    exactUrl: "[https://compliant.bifma.org/?brand-name=DURIAN](https://compliant.bifma.org/?brand-name=DURIAN)"
   },
   {
     key: "cert-greenguard-gold",
     certBadge: "GREENGUARD Gold",
     label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)",
-    exactUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian"
+    exactUrl: "[https://spot.ul.com/main-app/products/catalog/?keywords=durian](https://spot.ul.com/main-app/products/catalog/?keywords=durian)"
   },
   {
     key: "cert-greenpro",
     certBadge: "CII GreenPro",
     label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)",
-    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
+    exactUrl: "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)"
   },
   {
     key: "cert-bifma-level",
     certBadge: "BIFMA LEVEL",
     label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)",
-    exactUrl: "https://level.bifma.org/?brand-name=Durian"
+    exactUrl: "[https://level.bifma.org/?brand-name=Durian](https://level.bifma.org/?brand-name=Durian)"
   },
   {
     key: "cert-griha",
     certBadge: "GRIHA V 2019",
     label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)",
-    exactUrl: "https://grihaindia.org/node/928?all=1"
+    exactUrl: "[https://grihaindia.org/node/928?all=1](https://grihaindia.org/node/928?all=1)"
   },
   {
     key: "cert-greenco-silver",
     certBadge: "CII GreenCo Silver",
     label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)",
-    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
+    exactUrl: "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)"
   }
 ];
 
@@ -347,7 +347,7 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
       }
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${GEMINI_KEY}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -506,7 +506,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
   for (const model of IMAGE_MODELS) {
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${GEMINI_KEY}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -643,7 +643,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         loadedArticle = await readFullArticleFromUrl(nextUrl);
       }
 
-      exactSourceUrl = loadedArticle?.url || "https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours";
+      exactSourceUrl = loadedArticle?.url || "[https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours](https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours)";
       exactSourceTitle = `${featuredProduct.parentName} (${featuredProduct.categoryLevel2}) — ${loadedArticle?.title || "Commercial Seating & Lounge Specification"}`;
       topicKey = `prod-${featuredProduct.id}`;
       certBadge = featuredProduct.parentName;
@@ -723,7 +723,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
         `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the editorial brief below.`,
         `Final Source URL: ${exactSourceUrl}`,
-        `Source Title: "${exactSourceTitle}"`,
+        `Source Article Title: "${exactSourceTitle}"`,
         TOPIC_HINT && i === 0 ? `Requested Angle Hint: "${TOPIC_HINT}"` : "",
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
