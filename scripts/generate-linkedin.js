@@ -9,7 +9,7 @@ const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
 const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
-const TEXT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
 const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
 
@@ -742,7 +742,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
         `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the editorial brief below.`,
         `Final Source URL: ${exactSourceUrl}`,
-        `Source Title: "${exactSourceTitle}"`,
+        `Source Article Title: "${exactSourceTitle}"`,
         TOPIC_HINT && i === 0 ? `Requested Angle Hint: "${TOPIC_HINT}"` : "",
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
