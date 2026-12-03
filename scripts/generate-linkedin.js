@@ -9,7 +9,7 @@ const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
 const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
-const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const TEXT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
 const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
 
@@ -21,42 +21,50 @@ const ALL_FIVE_PILLARS = [
   "Legacy"
 ];
 
+function cleanUrl(raw = "") {
+  const str = String(raw || "").trim();
+  const mdMatch = str.match(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/i);
+  if (mdMatch) return mdMatch[2].trim();
+  const urlMatch = str.match(/https?:\/\/[^\s)\]]+/i);
+  return urlMatch ? urlMatch[0].trim() : str;
+}
+
 const CERTIFICATION_SOURCES = [
   {
     key: "cert-bifma-compliant",
     certBadge: "BIFMA Compliant",
     label: "BIFMA Compliant (ANSI/BIFMA structural safety, stability, and durability testing — 31 verified listings)",
-    exactUrl: "[https://compliant.bifma.org/?brand-name=DURIAN](https://compliant.bifma.org/?brand-name=DURIAN)"
+    exactUrl: "https://compliant.bifma.org/?brand-name=DURIAN"
   },
   {
     key: "cert-greenguard-gold",
     certBadge: "GREENGUARD Gold",
     label: "UL GREENGUARD & GREENGUARD Gold (low chemical and VOC emissions for healthier indoor air quality — 115 verified listings)",
-    exactUrl: "[https://spot.ul.com/main-app/products/catalog/?keywords=durian](https://spot.ul.com/main-app/products/catalog/?keywords=durian)"
+    exactUrl: "https://spot.ul.com/main-app/products/catalog/?keywords=durian"
   },
   {
     key: "cert-greenpro",
     certBadge: "CII GreenPro",
     label: "CII GreenPro Ecolabel (verified green-building product alignment in India — 500 verified listings)",
-    exactUrl: "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)"
+    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
   },
   {
     key: "cert-bifma-level",
     certBadge: "BIFMA LEVEL",
     label: "BIFMA LEVEL (multi-attribute sustainability evaluation for commercial furniture — 7 verified listings)",
-    exactUrl: "[https://level.bifma.org/?brand-name=Durian](https://level.bifma.org/?brand-name=Durian)"
+    exactUrl: "https://level.bifma.org/?brand-name=Durian"
   },
   {
     key: "cert-griha",
     certBadge: "GRIHA V 2019",
     label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)",
-    exactUrl: "[https://grihaindia.org/node/928?all=1](https://grihaindia.org/node/928?all=1)"
+    exactUrl: "https://grihaindia.org/node/928?all=1"
   },
   {
     key: "cert-greenco-silver",
     certBadge: "CII GreenCo Silver",
     label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)",
-    exactUrl: "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)"
+    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
   }
 ];
 
@@ -99,6 +107,16 @@ const CHECK_RESPONSE_SCHEMA = {
 if (!GEMINI_KEY) {
   console.error("ERROR: GEMINI_API_KEY secret is missing in GitHub Actions secrets.");
   process.exit(1);
+}
+
+function safeJsonParse(raw, fallback = null) {
+  if (typeof raw !== "string") return fallback;
+  const cleaned = raw
+    .replace(/^\s*```(?:json|javascript|js)?\s*/i, "")
+    .replace(/\s*```(?:\[cite:[^\]]*\])?\s*$/i, "")
+    .replace(/\[cite:[^\]]*\]/gi, "")
+    .trim();
+  return JSON.parse(cleaned);
 }
 
 function formatTimestamps(dateObj = new Date()) {
@@ -147,7 +165,8 @@ function formatHashtags(rawTags) {
 
 function isStrictFinalArticleUrl(rawUrl) {
   try {
-    const parsed = new URL(rawUrl);
+    const normalized = cleanUrl(rawUrl);
+    const parsed = new URL(normalized);
     if (!/^https?:$/i.test(parsed.protocol)) return false;
     if (/vertexaisearch\.cloud\.google\.com/i.test(parsed.hostname)) return false;
 
@@ -175,7 +194,7 @@ function computeSeoGeoScore(post) {
   const heading = String(post.heading || "");
   const body = String(post.body || "");
   const tags = String(post.hashtags || "");
-  const sourceUrl = String(post.sourceUrl || "");
+  const sourceUrl = cleanUrl(post.sourceUrl || "");
 
   let seoScore = heading.length >= 28 && heading.length <= 85 ? 15 : 8;
   const paragraphs = body.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -206,7 +225,8 @@ function decodeHtmlEntities(str = "") {
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
-async function fetchHtml(url) {
+async function fetchHtml(rawUrl) {
+  const url = cleanUrl(rawUrl);
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -229,7 +249,8 @@ async function crawlWorkspaceArticles(knowledge) {
   const refs = Array.isArray(knowledge.referenceResearchUrls) ? knowledge.referenceResearchUrls : [];
   const discovered = new Set();
 
-  for (const ref of refs) {
+  for (const rawRef of refs) {
+    const ref = cleanUrl(rawRef);
     if (isStrictFinalArticleUrl(ref)) {
       discovered.add(ref);
       continue;
@@ -253,9 +274,9 @@ async function crawlWorkspaceArticles(knowledge) {
         resolved.hash = "";
         resolved.search = "";
         if (resolved.hostname !== baseParsed.hostname) continue;
-        const cleanUrl = resolved.toString();
-        if (isStrictFinalArticleUrl(cleanUrl)) {
-          discovered.add(cleanUrl);
+        const normalizedUrl = resolved.toString();
+        if (isStrictFinalArticleUrl(normalizedUrl)) {
+          discovered.add(normalizedUrl);
         }
       } catch (_) {}
     }
@@ -265,7 +286,8 @@ async function crawlWorkspaceArticles(knowledge) {
   return Array.from(discovered);
 }
 
-async function readFullArticleFromUrl(articleUrl) {
+async function readFullArticleFromUrl(rawArticleUrl) {
+  const articleUrl = cleanUrl(rawArticleUrl);
   const html = await fetchHtml(articleUrl);
   if (!html) return null;
 
@@ -335,6 +357,7 @@ function isTooSimilar(candidateHeading, existingPosts) {
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
   for (const model of TEXT_MODELS) {
     try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
       const payload = {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -346,14 +369,11 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
         payload.tools = [{ google_search: {} }];
       }
 
-      const res = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${GEMINI_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }
-      );
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
       if (!res.ok) {
         const errBody = await res.text();
@@ -369,7 +389,7 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
       if (!text) continue;
 
       return {
-        parsed: schema ? JSON.parse(text) : null,
+        parsed: schema ? safeJsonParse(text) : null,
         text
       };
     } catch (err) {
@@ -505,20 +525,18 @@ async function generateArticleCreative(post, featuredProduct = null) {
 
   for (const model of IMAGE_MODELS) {
     try {
-      const res = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${GEMINI_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseModalities: ["IMAGE"],
-              imageConfig: { aspectRatio: "1:1" }
-            }
-          })
-        }
-      );
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            imageConfig: { aspectRatio: "1:1" }
+          }
+        })
+      });
       if (!res.ok) {
         const errText = await res.text();
         console.warn(`Image model ${model} returned ${res.status}: ${errText.slice(0, 160)}`);
@@ -545,10 +563,10 @@ async function generateArticleCreative(post, featuredProduct = null) {
 (async () => {
   fs.mkdirSync(path.dirname(POSTS_PATH), { recursive: true });
   const existing = fs.existsSync(POSTS_PATH)
-    ? JSON.parse(fs.readFileSync(POSTS_PATH, "utf8"))
+    ? safeJsonParse(fs.readFileSync(POSTS_PATH, "utf8"), [])
     : [];
   const knowledge = fs.existsSync(KNOWLEDGE_PATH)
-    ? JSON.parse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"))
+    ? safeJsonParse(fs.readFileSync(KNOWLEDGE_PATH, "utf8"), { brand: "Durian Workspaces", productCatalog: [] })
     : { brand: "Durian Workspaces", productCatalog: [] };
 
   const verifiedProductCatalog = Array.isArray(knowledge.productCatalog)
@@ -575,7 +593,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
   }
 
   const discoveredSubpages = await crawlWorkspaceArticles(knowledge);
-  const usedUrls = new Set(cleanExisting.map(p => p.sourceUrl).filter(Boolean));
+  const usedUrls = new Set(cleanExisting.map(p => cleanUrl(p.sourceUrl || "")).filter(Boolean));
   const unreadSubpages = discoveredSubpages.filter(u => !usedUrls.has(u));
   const candidateArticlePool = unreadSubpages.length > 0 ? unreadSubpages : discoveredSubpages;
 
@@ -608,13 +626,14 @@ async function generateArticleCreative(post, featuredProduct = null) {
     let featuredProduct = null;
 
     if (CUSTOM_URL && i === 0) {
-      if (!isStrictFinalArticleUrl(CUSTOM_URL)) {
-        console.error(`ERROR: CUSTOM_URL (${CUSTOM_URL}) must be a final, workspace-aligned article URL.`);
+      const cleanCustom = cleanUrl(CUSTOM_URL);
+      if (!isStrictFinalArticleUrl(cleanCustom)) {
+        console.error(`ERROR: CUSTOM_URL (${cleanCustom}) must be a final, workspace-aligned article URL.`);
         process.exit(1);
       }
-      const loaded = await readFullArticleFromUrl(CUSTOM_URL);
+      const loaded = await readFullArticleFromUrl(cleanCustom);
       if (!loaded) {
-        console.error(`ERROR: Could not extract workspace-relevant article text from ${CUSTOM_URL}.`);
+        console.error(`ERROR: Could not extract workspace-relevant article text from ${cleanCustom}.`);
         process.exit(1);
       }
       exactSourceUrl = loaded.url;
@@ -643,7 +662,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         loadedArticle = await readFullArticleFromUrl(nextUrl);
       }
 
-      exactSourceUrl = loadedArticle?.url || "[https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours](https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours)";
+      exactSourceUrl = loadedArticle?.url || "https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours";
       exactSourceTitle = `${featuredProduct.parentName} (${featuredProduct.categoryLevel2}) — ${loadedArticle?.title || "Commercial Seating & Lounge Specification"}`;
       topicKey = `prod-${featuredProduct.id}`;
       certBadge = featuredProduct.parentName;
@@ -668,12 +687,12 @@ async function generateArticleCreative(post, featuredProduct = null) {
           return scoreB - scoreA;
         })[0];
 
-      exactSourceUrl = certItem.exactUrl;
+      exactSourceUrl = cleanUrl(certItem.exactUrl);
       exactSourceTitle = certItem.label;
       topicKey = certItem.key;
       certBadge = certItem.certBadge;
       topicLabel = certItem.label;
-      articleBodyForExtraction = `Verified Credential Focus: ${certItem.label}. Registry URL: ${certItem.exactUrl}.`;
+      articleBodyForExtraction = `Verified Credential Focus: ${certItem.label}. Registry URL: ${exactSourceUrl}.`;
     } else {
       let loadedArticle = null;
       while (articleCursor < candidateArticlePool.length && !loadedArticle) {
@@ -723,7 +742,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         "You are the B2B LinkedIn content writer for Durian Workspaces (commercial office furniture & workspaces in India).",
         `Write 1 crisp, human, high-impact LinkedIn post strictly for pillar "${pillar}" based directly on the editorial brief below.`,
         `Final Source URL: ${exactSourceUrl}`,
-        `Source Article Title: "${exactSourceTitle}"`,
+        `Source Title: "${exactSourceTitle}"`,
         TOPIC_HINT && i === 0 ? `Requested Angle Hint: "${TOPIC_HINT}"` : "",
         "STYLE BENCHMARK (MATCH THIS LENGTH & RHYTHM):",
         `"An office is more than a collection of rooms.\n\nIt is an environment that influences how people focus, collaborate, communicate, recharge and move through their workday.\n\nDifferent tasks demand different conditions. Deep work requires concentration. Collaboration needs openness and interaction.\n\nThe strongest workplaces don't force every activity into the same environment.\n\nBecause when a workplace is designed around behaviour, the space doesn't just accommodate work—it actively enables it.\n\nDoes your workplace support the different ways your people actually work?"`,
