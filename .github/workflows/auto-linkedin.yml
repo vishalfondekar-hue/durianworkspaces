@@ -10,7 +10,11 @@ on:
         required: false
         default: ""
       custom_url:
-        description: "Optional specific article/page URL to read"
+        description: "Optional specific final article URL to read"
+        required: false
+        default: ""
+      topic_hint:
+        description: "Optional angle or topic phrase (e.g., 40 years of legacy)"
         required: false
         default: ""
 
@@ -29,16 +33,17 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Generate Hourly Posts with Exact Source Grounding
+      - name: Generate Hourly Posts & Gemini Studio Creatives
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_PILLAR: ${{ github.event.inputs.pillar }}
           CUSTOM_URL: ${{ github.event.inputs.custom_url }}
+          TOPIC_HINT: ${{ github.event.inputs.topic_hint }}
         run: node scripts/generate-linkedin.js
 
-      - name: Commit & Push New Posts
+      - name: Commit & Push New Posts & AI Creatives
         run: |
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
-          git add data/posts.json
-          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts" && git push)
+          git add data/posts.json assets/creatives/
+          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts & AI creatives" && git push)
