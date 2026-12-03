@@ -585,20 +585,20 @@
       <div>
         <label class="cmd-label" for="genPillarSelect">1. Select Pillar</label>
         <select id="genPillarSelect" class="cmd-select">
+          <option value="Product Spotlight">Product Spotlight (19 Spec-Verified SKUs)</option>
           <option value="Thought Leadership">Thought Leadership</option>
           <option value="Certifications">Certifications</option>
           <option value="Sustainability">Sustainability</option>
           <option value="Legacy">Legacy</option>
-          <option value="Product Spotlight">Product Spotlight (19 Spec-Verified SKUs)</option>
         </select>
       </div>
       <div>
         <label class="cmd-label" for="genTopicHintInput">2. Optional Topic / Angle Phrase</label>
-        <input type="text" id="genTopicHintInput" class="cmd-input" placeholder="e.g. 40 years of legacy (optional)" />
+        <input type="text" id="genTopicHintInput" class="cmd-input" placeholder="e.g. NATURE revolving mesh chair (optional)" />
       </div>
       <div>
         <label class="cmd-label" for="genCustomUrlInput">3. Optional Final Article URL (https://...)</label>
-        <input type="url" id="genCustomUrlInput" class="cmd-input" placeholder="Leave blank to auto-crawl unread articles" />
+        <input type="url" id="genCustomUrlInput" class="cmd-input" placeholder="Leave blank for auto-research" />
       </div>
       <button type="button" class="generate-now-btn" id="generateNowBtn">Research &amp; Generate Post</button>
       <button type="button" class="settings-gear-btn" id="openDispatchConfigBtn">GitHub Setup</button>
@@ -697,7 +697,7 @@
         </div>
 
         <div>
-          <label class="field-label" for="geminiImgKeyInput">Gemini API Key (Saved Locally for Instant Re-Rendering)</label>
+          <label class="field-label" for="geminiImgKeyInput">Browser Gemini API Key (For Instant Re-Rendering Only; Workflow Uses GitHub Secret)</label>
           <input type="password" id="geminiImgKeyInput" class="studio-input" placeholder="AIzaSy..." />
         </div>
 
@@ -823,7 +823,7 @@
 
       if (customUrl && !/^https?:\/\/.+\/.+/i.test(customUrl)) {
         banner.className = "gen-status-banner visible error";
-        banner.textContent = "Field 3 must be a full https:// article URL (use Field 2 for topic phrases like '40 years of legacy').";
+        banner.textContent = "Field 3 must be a full https:// article URL or left blank (use Field 2 for topic phrases like '40 years of legacy').";
         return;
       }
 
@@ -909,10 +909,11 @@
 
     function openCreativeStudio(post) {
       activeCreativePost = post;
-      document.getElementById("geminiImgKeyInput").value = localStorage.getItem("dw_gemini_key") || "";
+      const savedKey = localStorage.getItem("dw_gemini_key") || "";
+      document.getElementById("geminiImgKeyInput").value = savedKey;
       document.getElementById("studioPromptInput").value = buildDefaultArtPrompt(post);
-      document.getElementById("aiRenderStatus").textContent = "";
 
+      const statusEl = document.getElementById("aiRenderStatus");
       const imgEl = document.getElementById("renderedAiImg");
       const placeholder = document.getElementById("aiRenderPlaceholder");
       const dlBtn = document.getElementById("downloadAiPngBtn");
@@ -923,10 +924,18 @@
         placeholder.style.display = "none";
         dlBtn.href = post.imageUrl;
         dlBtn.style.display = "inline-flex";
+        statusEl.style.color = "#176b45";
+        statusEl.textContent = savedKey
+          ? "Pre-rendered workflow image loaded. Click Render AI Image to generate a fresh browser variation."
+          : "Pre-rendered workflow image loaded. Enter a browser Gemini API key below only if you want to render a new variation here.";
       } else {
         imgEl.style.display = "none";
         placeholder.style.display = "block";
         dlBtn.style.display = "none";
+        statusEl.style.color = "#131742";
+        statusEl.textContent = savedKey
+          ? "Ready to render via Gemini Image API."
+          : "Enter a Gemini API key below to render a new image directly in your browser.";
       }
 
       document.getElementById("studioModal").classList.add("open");
@@ -1134,7 +1143,7 @@
         grid.innerHTML = `
           <div class="empty-state">
             <h3>No Product Spotlight Posts Generated Yet</h3>
-            <p>Select <strong>Product Spotlight</strong> in the generator above and click <strong>Research &amp; Generate Post</strong> to generate posts from the 19 spec-verified promoted Durian Workspaces lines.</p>
+            <p>Select <strong>Product Spotlight</strong> in Dropdown 1, leave Field 3 blank (or enter a valid <code>https://...</code> URL), and click <strong>Research &amp; Generate Post</strong>.</p>
           </div>
         `;
         return;
