@@ -10,21 +10,141 @@
     "seatingCategoriesCovered": "Mesh Back Chairs, Cushion Back Chairs, Cafe Chairs, Public Seating, Auditorium Chairs, Lounge Seating."
   },
   "productCatalog": [
-    { "id": "sku-01", "parentName": "ADROIT", "categoryLevel1": "DESKING", "categoryLevel2": "HIGHEND OFFICE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 3, "catalogueSpecsUploaded": false },
-    { "id": "sku-02", "parentName": "WOODLINE", "categoryLevel1": "DINING", "categoryLevel2": "DINING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 3, "catalogueSpecsUploaded": false },
-    { "id": "sku-03", "parentName": "VALMONT/1", "categoryLevel1": "HOSTEL", "categoryLevel2": "BED", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-04", "parentName": "VALMONT/2", "categoryLevel1": "HOSTEL", "categoryLevel2": "BED", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-05", "parentName": "VALMONT/3", "categoryLevel1": "HOSTEL", "categoryLevel2": "BED", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-06", "parentName": "VALMONT/4", "categoryLevel1": "HOSTEL", "categoryLevel2": "BED", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-07", "parentName": "ARCHIV", "categoryLevel1": "LIBRARY", "categoryLevel2": "BOOK RACK", "promotedOnLinkedIn": true, "masterRowsCount": 12, "catalogueSpecsUploaded": false },
-    { "id": "sku-08", "parentName": "CASSANDRA", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-09", "parentName": "EMBRACE", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-10", "parentName": "LENNOX", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-11", "parentName": "MERVYN", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-12", "parentName": "ORB", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-13", "parentName": "RACHEL", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-14", "parentName": "RIVO", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-15", "parentName": "WAYNE", "categoryLevel1": "SEATING", "categoryLevel2": "LOUNGE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-01",
+      "parentName": "ADROIT",
+      "categoryLevel1": "DESKING",
+      "categoryLevel2": "HIGHEND OFFICE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 3,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-02",
+      "parentName": "WOODLINE",
+      "categoryLevel1": "DINING",
+      "categoryLevel2": "DINING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 3,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-03",
+      "parentName": "VALMONT/1",
+      "categoryLevel1": "HOSTEL",
+      "categoryLevel2": "BED",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-04",
+      "parentName": "VALMONT/2",
+      "categoryLevel1": "HOSTEL",
+      "categoryLevel2": "BED",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-05",
+      "parentName": "VALMONT/3",
+      "categoryLevel1": "HOSTEL",
+      "categoryLevel2": "BED",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-06",
+      "parentName": "VALMONT/4",
+      "categoryLevel1": "HOSTEL",
+      "categoryLevel2": "BED",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-07",
+      "parentName": "ARCHIV",
+      "categoryLevel1": "LIBRARY",
+      "categoryLevel2": "BOOK RACK",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 12,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-08",
+      "parentName": "CASSANDRA",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-09",
+      "parentName": "EMBRACE",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-10",
+      "parentName": "LENNOX",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-11",
+      "parentName": "MERVYN",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-12",
+      "parentName": "ORB",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-13",
+      "parentName": "RACHEL",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-14",
+      "parentName": "RIVO",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-15",
+      "parentName": "WAYNE",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "LOUNGE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-16",
       "parentName": "INSIGHT",
@@ -57,10 +177,42 @@
       ],
       "dimensionsMm": "Mid Back: 620 (W) x 680 (D) x 1130 (H); High Back: 620 (W) x 525 (D) x 1310 (H) (+-10mm)"
     },
-    { "id": "sku-18", "parentName": "ALPHA", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHER CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 4, "catalogueSpecsUploaded": false },
-    { "id": "sku-19", "parentName": "HALX/371000", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHER CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-20", "parentName": "HALX/37199", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHER CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-21", "parentName": "CAMDEN", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHERETTE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-18",
+      "parentName": "ALPHA",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHER CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 4,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-19",
+      "parentName": "HALX/371000",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHER CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-20",
+      "parentName": "HALX/37199",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHER CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-21",
+      "parentName": "CAMDEN",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHERETTE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-22",
       "parentName": "ELENTRA",
@@ -77,10 +229,42 @@
       ],
       "dimensionsMm": "High Back: 650 (W) x 650 (D) x 1260 (H) (+-10mm)"
     },
-    { "id": "sku-23", "parentName": "LINCOLN", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHERETTE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-24", "parentName": "RICH/37805", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHERETTE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-25", "parentName": "RICH/37815", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHERETTE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-26", "parentName": "RICH/37826", "categoryLevel1": "SEATING", "categoryLevel2": "REVOLVING LEATHERETTE CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-23",
+      "parentName": "LINCOLN",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHERETTE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-24",
+      "parentName": "RICH/37805",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHERETTE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-25",
+      "parentName": "RICH/37815",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHERETTE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-26",
+      "parentName": "RICH/37826",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "REVOLVING LEATHERETTE CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-27",
       "parentName": "ERVIAN",
@@ -126,7 +310,15 @@
       ],
       "dimensionsMm": "Mid Back: 685 (W) x 725 (D) x 1050/1150 (H); High Back: 685 (W) x 725 (D) x 1230/1330 (H) (+-10mm)"
     },
-    { "id": "sku-30", "parentName": "HALX", "categoryLevel1": "SEATING", "categoryLevel2": "VISITOR CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-30",
+      "parentName": "HALX",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "VISITOR CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-31",
       "parentName": "INSIGHT",
@@ -153,7 +345,15 @@
       ],
       "dimensionsMm": null
     },
-    { "id": "sku-33", "parentName": "RICH/37815", "categoryLevel1": "SEATING", "categoryLevel2": "VISITOR CHAIR", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-33",
+      "parentName": "RICH/37815",
+      "categoryLevel1": "SEATING",
+      "categoryLevel2": "VISITOR CHAIR",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-34",
       "parentName": "STARRY",
@@ -167,14 +367,78 @@
       ],
       "dimensionsMm": null
     },
-    { "id": "sku-35", "parentName": "AUBRY", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-36", "parentName": "CARA", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-37", "parentName": "CORSO", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-38", "parentName": "LUCY", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-39", "parentName": "REMY", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-40", "parentName": "TILLEY", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-41", "parentName": "WREN", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-42", "parentName": "ZOE", "categoryLevel1": "SOFT SEATING", "categoryLevel2": "PUFFY", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
+    {
+      "id": "sku-35",
+      "parentName": "AUBRY",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-36",
+      "parentName": "CARA",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-37",
+      "parentName": "CORSO",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-38",
+      "parentName": "LUCY",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-39",
+      "parentName": "REMY",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-40",
+      "parentName": "TILLEY",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-41",
+      "parentName": "WREN",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-42",
+      "parentName": "ZOE",
+      "categoryLevel1": "SOFT SEATING",
+      "categoryLevel2": "PUFFY",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
     {
       "id": "sku-43",
       "parentName": "ARCUS",
@@ -310,60 +574,188 @@
       "dimensionsMm": "Skyler/P/3: 1960 (W) x 880 (D) x 760 (H); Skyler/P/2: 1380 (W) x 880 (D) x 760 (H); Skyler/P/1: 840 (W) x 880 (D) x 760 (H)",
       "customisationAvailable": true
     },
-    { "id": "sku-53", "parentName": "ADROIT", "categoryLevel1": "STORAGE", "categoryLevel2": "BACK UNIT", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-54", "parentName": "VAULT", "categoryLevel1": "STORAGE", "categoryLevel2": "LOCKERS", "promotedOnLinkedIn": true, "masterRowsCount": 11, "catalogueSpecsUploaded": false },
-    { "id": "sku-55", "parentName": "HOPPER", "categoryLevel1": "TABLE", "categoryLevel2": "CENTRE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-56", "parentName": "WOODLINE", "categoryLevel1": "TABLE", "categoryLevel2": "CENTRE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-57", "parentName": "ZEE/A", "categoryLevel1": "TABLE", "categoryLevel2": "CENTRE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-58", "parentName": "HOPPER", "categoryLevel1": "TABLE", "categoryLevel2": "DINING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 2, "catalogueSpecsUploaded": false },
-    { "id": "sku-59", "parentName": "DOS-MT-PB-1", "categoryLevel1": "TABLE", "categoryLevel2": "MEETING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 4, "catalogueSpecsUploaded": false },
-    { "id": "sku-60", "parentName": "OPTRA B-MT-PB-1", "categoryLevel1": "TABLE", "categoryLevel2": "MEETING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 18, "catalogueSpecsUploaded": false },
-    { "id": "sku-61", "parentName": "STAPLE", "categoryLevel1": "TABLE", "categoryLevel2": "MEETING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 6, "catalogueSpecsUploaded": false },
-    { "id": "sku-62", "parentName": "OPTRA B-OT-PB-2", "categoryLevel1": "TABLE", "categoryLevel2": "OFFICE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 6, "catalogueSpecsUploaded": false },
-    { "id": "sku-63", "parentName": "OPTRA S-OT-PB-2", "categoryLevel1": "TABLE", "categoryLevel2": "OFFICE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 6, "catalogueSpecsUploaded": false },
-    { "id": "sku-64", "parentName": "SERINA", "categoryLevel1": "TABLE", "categoryLevel2": "RECEPTION DESK", "promotedOnLinkedIn": true, "masterRowsCount": 3, "catalogueSpecsUploaded": false },
-    { "id": "sku-65", "parentName": "HOPPER", "categoryLevel1": "TABLE", "categoryLevel2": "SIDE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-66", "parentName": "WOODLINE", "categoryLevel1": "TABLE", "categoryLevel2": "SIDE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-67", "parentName": "ZEE/A", "categoryLevel1": "TABLE", "categoryLevel2": "SIDE TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 1, "catalogueSpecsUploaded": false },
-    { "id": "sku-68", "parentName": "JEROME", "categoryLevel1": "TABLE", "categoryLevel2": "TRAINING TABLE", "promotedOnLinkedIn": true, "masterRowsCount": 5, "catalogueSpecsUploaded": false }
+    {
+      "id": "sku-53",
+      "parentName": "ADROIT",
+      "categoryLevel1": "STORAGE",
+      "categoryLevel2": "BACK UNIT",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-54",
+      "parentName": "VAULT",
+      "categoryLevel1": "STORAGE",
+      "categoryLevel2": "LOCKERS",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 11,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-55",
+      "parentName": "HOPPER",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "CENTRE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-56",
+      "parentName": "WOODLINE",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "CENTRE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-57",
+      "parentName": "ZEE/A",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "CENTRE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-58",
+      "parentName": "HOPPER",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "DINING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 2,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-59",
+      "parentName": "DOS-MT-PB-1",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "MEETING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 4,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-60",
+      "parentName": "OPTRA B-MT-PB-1",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "MEETING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 18,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-61",
+      "parentName": "STAPLE",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "MEETING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 6,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-62",
+      "parentName": "OPTRA B-OT-PB-2",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "OFFICE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 6,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-63",
+      "parentName": "OPTRA S-OT-PB-2",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "OFFICE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 6,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-64",
+      "parentName": "SERINA",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "RECEPTION DESK",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 3,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-65",
+      "parentName": "HOPPER",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "SIDE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-66",
+      "parentName": "WOODLINE",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "SIDE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-67",
+      "parentName": "ZEE/A",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "SIDE TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 1,
+      "catalogueSpecsUploaded": false
+    },
+    {
+      "id": "sku-68",
+      "parentName": "JEROME",
+      "categoryLevel1": "TABLE",
+      "categoryLevel2": "TRAINING TABLE",
+      "promotedOnLinkedIn": true,
+      "masterRowsCount": 5,
+      "catalogueSpecsUploaded": false
+    }
   ],
   "referenceResearchUrls": [
-    "https://www.steelcase.com/asia-en/insights-research/",
-    "https://www.afcindia.in/blog/",
-    "https://www.steelcase.com/asia-en/research/articles/topics/privacy/restoring-focus-and-privacy-in-the-workplace/",
-    "https://www.steelcase.com/asia-en/research/articles/topics/design/reinventing-five-essential-spaces-before-after/",
-    "https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices",
-    "https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables",
-    "https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours",
-    "https://ciigreenpro.com/ecolabelled-products/manufacturer",
-    "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
-    "https://compliant.bifma.org/?brand-name=DURIAN",
-    "https://level.bifma.org/?brand-name=Durian",
-    "https://grihaindia.org/node/928?all=1"
+    "[https://www.steelcase.com/asia-en/insights-research/](https://www.steelcase.com/asia-en/insights-research/)",
+    "[https://www.afcindia.in/blog/](https://www.afcindia.in/blog/)",
+    "[https://www.steelcase.com/asia-en/research/articles/topics/privacy/restoring-focus-and-privacy-in-the-workplace/](https://www.steelcase.com/asia-en/research/articles/topics/privacy/restoring-focus-and-privacy-in-the-workplace/)",
+    "[https://www.steelcase.com/asia-en/research/articles/topics/design/reinventing-five-essential-spaces-before-after/](https://www.steelcase.com/asia-en/research/articles/topics/design/reinventing-five-essential-spaces-before-after/)",
+    "[https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices](https://www.afcindia.in/blog/furniture-requirements-for-shift-based-it-offices)",
+    "[https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables](https://www.afcindia.in/blog/top-reasons-corporate-india-is-switching-to-height-adjustable-tables)",
+    "[https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours](https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours)",
+    "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)",
+    "[https://spot.ul.com/main-app/products/catalog/?keywords=durian](https://spot.ul.com/main-app/products/catalog/?keywords=durian)",
+    "[https://compliant.bifma.org/?brand-name=DURIAN](https://compliant.bifma.org/?brand-name=DURIAN)",
+    "[https://level.bifma.org/?brand-name=Durian](https://level.bifma.org/?brand-name=Durian)",
+    "[https://grihaindia.org/node/928?all=1](https://grihaindia.org/node/928?all=1)"
   ],
   "verifiedProductCertifications": [
     {
       "name": "CII GreenPro Ecolabel",
       "verifiedCount": 500,
-      "registryUrl": "https://ciigreenpro.com/ecolabelled-products/manufacturer",
+      "registryUrl": "[https://ciigreenpro.com/ecolabelled-products/manufacturer](https://ciigreenpro.com/ecolabelled-products/manufacturer)",
       "businessMeaning": "Demonstrates verified eco-product alignment across 500 listed items for green-building specifications and commercial procurement."
     },
     {
       "name": "UL GREENGUARD & GREENGUARD Gold (UL SPOT)",
       "verifiedCount": 115,
-      "registryUrl": "https://spot.ul.com/main-app/products/catalog/?keywords=durian",
+      "registryUrl": "[https://spot.ul.com/main-app/products/catalog/?keywords=durian](https://spot.ul.com/main-app/products/catalog/?keywords=durian)",
       "businessMeaning": "Indicates low chemical and VOC emissions for healthier indoor air quality inside enclosed corporate and commercial offices."
     },
     {
       "name": "BIFMA Compliant",
       "verifiedCount": 31,
-      "registryUrl": "https://compliant.bifma.org/?brand-name=DURIAN",
+      "registryUrl": "[https://compliant.bifma.org/?brand-name=DURIAN](https://compliant.bifma.org/?brand-name=DURIAN)",
       "businessMeaning": "Reflects alignment with BIFMA commercial furniture performance and safety benchmarks for workplace applications."
     },
     {
       "name": "BIFMA LEVEL",
       "verifiedCount": 7,
-      "registryUrl": "https://level.bifma.org/?brand-name=Durian",
+      "registryUrl": "[https://level.bifma.org/?brand-name=Durian](https://level.bifma.org/?brand-name=Durian)",
       "businessMeaning": "Multi-attribute commercial furniture sustainability certification covering environmental and social performance criteria."
     },
     {
@@ -371,7 +763,7 @@
       "verifiedCount": 10,
       "validity": "2025-10-13 to 2027-10-12",
       "credits": "30 / Innovation Credits",
-      "registryUrl": "https://grihaindia.org/node/928?all=1",
+      "registryUrl": "[https://grihaindia.org/node/928?all=1](https://grihaindia.org/node/928?all=1)",
       "businessMeaning": "Supports projects pursuing GRIHA green-building evaluation with 30 / Innovation credits."
     }
   ],
@@ -405,4 +797,4 @@
 }
 ```[cite: 10, 14, 16, 17, 18, 25, 27, 28, 37, 38, 40, 41]
 
-Once you paste these four full files into your repo, **Product Spotlight** will immediately generate posts and `#E9E9EB` studio creatives for your **19** catalogue-verified promoted seating and sofa lines (`INSIGHT`, `STARRY`, `ELENTRA`, `ERVIAN`, `MODERN`, `NATURE`, `ARCUS`, `CLEMENT`, `CRESTON/P`, `EMILIA`, `FAIRMONT`, `JEREMY`, `JESSE`, `LOOP`, `SERENO/P`, `SKYLER`), while keeping non-promoted products out[cite: 10, 14, 16, 17, 18, 25, 27, 28, 37, 38, 40, 41]. Upload the next catalogue whenever you're ready and I'll send the full updated files with those specs too.
+Re-run the `Generate Hourly Posts & Gemini Studio Creatives` workflow after saving this file, and let me know if any other file throws an error.
