@@ -17,7 +17,7 @@
     :root {
       --white: #ffffff;
       --paper: #f5f6fa;
-      --creative-grey: #eceef4;
+      --creative-grey: #e9e9eb;
       --ink: #11131a;
       --navy: #131742;
       --gold: #c89d28;
@@ -110,15 +110,15 @@
       max-width: var(--max);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(190px, 230px) minmax(220px, 1fr) auto auto;
-      gap: 12px;
+      grid-template-columns: minmax(175px, 210px) minmax(180px, 1fr) minmax(200px, 1fr) auto auto;
+      gap: 10px;
       align-items: end;
     }
     .cmd-label {
       display: block;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--navy);
       margin-bottom: 5px;
@@ -129,18 +129,18 @@
       border: 1px solid #cfd5e4;
       background: var(--white);
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--ink);
     }
     .cmd-input { font-family: 'Rubik', sans-serif; font-weight: 400; }
     .generate-now-btn {
-      padding: 11px 18px;
+      padding: 11px 16px;
       background: var(--navy);
       color: var(--white);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       white-space: nowrap;
       height: 40px;
@@ -148,11 +148,11 @@
     .generate-now-btn:hover:not(:disabled) { background: var(--crimson); }
     .generate-now-btn:disabled { opacity: 0.65; cursor: wait; }
     .settings-gear-btn {
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: var(--white);
       border: 1px solid #cfd5e4;
       color: var(--navy);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -326,6 +326,16 @@
       font-size: 0.74rem;
     }
 
+    .card-creative-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--creative-grey);
+      margin-bottom: 14px;
+      display: block;
+    }
+
     .post-card h3 {
       font-family: 'Merriweather', Georgia, serif;
       font-size: 1.15rem;
@@ -471,16 +481,14 @@
     }
     .canvas-preview-wrap {
       width: 100%;
+      min-height: 360px;
       background: var(--creative-grey);
       border: 1px solid #cfd5e3;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-    }
-    #campaignCanvas {
-      width: 100%;
-      height: auto;
-      display: block;
+      padding: 12px;
     }
     .studio-controls {
       display: flex;
@@ -532,7 +540,7 @@
       color: var(--ink);
     }
     .studio-input, .studio-select { font-family: 'Montserrat', sans-serif; font-weight: 700; }
-    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 82px; resize: vertical; line-height: 1.45; }
+    .studio-textarea { font-family: 'Rubik', sans-serif; min-height: 118px; resize: vertical; line-height: 1.45; }
     .studio-input:focus, .studio-textarea:focus, .studio-select:focus {
       outline: none;
       border-color: var(--navy);
@@ -545,7 +553,7 @@
       padding-top: 6px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 980px) {
       .posts-grid { grid-template-columns: 1fr; }
       .studio-modal { grid-template-columns: 1fr; }
       .two-col-inputs { grid-template-columns: 1fr; }
@@ -566,7 +574,7 @@
     <div class="masthead-inner">
       <div>
         <div class="brand-title">Durian Workspaces</div>
-        <div class="brand-sub">Live Web-Researched LinkedIn Copy &amp; Campaign Creative Studio</div>
+        <div class="brand-sub">Live Web-Researched LinkedIn Copy &amp; Gemini Studio Creative Engine</div>
       </div>
       <input type="search" id="searchInput" class="search-box" placeholder="Search headings, research, or hashtags..." />
     </div>
@@ -581,15 +589,19 @@
           <option value="Certifications">Certifications</option>
           <option value="Sustainability">Sustainability</option>
           <option value="Legacy">Legacy</option>
-          <option value="Product Spotlight">Product Spotlight (Requires Catalogue)</option>
+          <option value="Product Spotlight">Product Spotlight (Locked)</option>
         </select>
       </div>
       <div>
-        <label class="cmd-label" for="genCustomUrlInput">2. Optional Specific Article URL (Auto-Crawls Hubs If Blank)</label>
-        <input type="url" id="genCustomUrlInput" class="cmd-input" placeholder="https://... (leave blank to auto-crawl unread subpage articles)" />
+        <label class="cmd-label" for="genTopicHintInput">2. Optional Topic / Angle Phrase</label>
+        <input type="text" id="genTopicHintInput" class="cmd-input" placeholder="e.g. 40 years of legacy (optional)" />
+      </div>
+      <div>
+        <label class="cmd-label" for="genCustomUrlInput">3. Optional Final Article URL (https://...)</label>
+        <input type="url" id="genCustomUrlInput" class="cmd-input" placeholder="Leave blank to auto-crawl unread articles" />
       </div>
       <button type="button" class="generate-now-btn" id="generateNowBtn">Research &amp; Generate Post</button>
-      <button type="button" class="settings-gear-btn" id="openDispatchConfigBtn">GitHub Dispatch Setup</button>
+      <button type="button" class="settings-gear-btn" id="openDispatchConfigBtn">GitHub Setup</button>
     </div>
     <div class="gen-status-banner" id="genStatusBanner"></div>
   </section>
@@ -627,7 +639,7 @@
         <button type="button" class="close-btn" id="closeDispatchConfigBtn">&times;</button>
       </div>
       <p style="font-family:'Rubik',sans-serif;font-size:0.84rem;color:#3f4656;">
-        Save your GitHub repository slug and a fine-grained Personal Access Token (with <strong>Actions: Read &amp; Write</strong> permission) in this browser so clicking <strong>Research &amp; Generate Post</strong> runs your GitHub Actions research &amp; 3x-check pipeline on demand.
+        Save your GitHub repository slug (e.g., <strong>username/durianworkspaces</strong>) and a Personal Access Token (with <strong>Actions: Read &amp; Write</strong>) in this browser so clicking <strong>Research &amp; Generate Post</strong> runs your GitHub Actions research, 3x compliance check, and Gemini image renderer on demand.
       </p>
       <div>
         <label class="field-label" for="ghRepoInput">GitHub Owner / Repo</label>
@@ -646,12 +658,15 @@
   <div class="studio-backdrop" id="studioModal" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
     <div class="studio-modal">
       <div class="canvas-preview-wrap">
-        <canvas id="campaignCanvas" width="1080" height="1080"></canvas>
+        <img id="renderedAiImg" alt="Gemini AI Architectural Creative" style="width:100%;height:auto;display:none;border:1px solid #cfd5e3;" />
+        <div id="aiRenderPlaceholder" style="font-family:'Rubik',sans-serif;font-size:0.84rem;color:#585d70;text-align:center;padding:32px 16px;">
+          Click <strong>Render AI Image</strong> to generate a clean studio architectural visual from this article via Gemini Image API.
+        </div>
       </div>
 
       <div class="studio-controls">
         <div class="studio-header">
-          <h3 id="studioTitle">Agency Social Creative Studio</h3>
+          <h3 id="studioTitle">Gemini Studio Creative Renderer</h3>
           <button type="button" class="close-btn" id="closeStudioBtn" aria-label="Close Studio">&times;</button>
         </div>
 
@@ -659,49 +674,38 @@
           <div>
             <label class="field-label" for="studioAspectSelect">Aspect Ratio</label>
             <select id="studioAspectSelect" class="studio-select">
-              <option value="1:1">1:1 Square (1080 &times; 1080)</option>
-              <option value="4:5">4:5 Portrait (1080 &times; 1350)</option>
+              <option value="1:1">1:1 Square (LinkedIn Feed)</option>
+              <option value="4:5">4:5 Portrait (Mobile Feed)</option>
+              <option value="16:9">16:9 Landscape (Banner)</option>
             </select>
           </div>
           <div>
-            <label class="field-label" for="studioThemeSelect">Top Visual Scene</label>
-            <select id="studioThemeSelect" class="studio-select">
-              <option value="forest">Biophilic Forest Ridge</option>
-              <option value="architecture">Modern Daylight Atrium</option>
-              <option value="minimal-grey">Clean Light-Grey Studio</option>
+            <label class="field-label" for="studioBackdropSelect">Studio Grey Backdrop</label>
+            <select id="studioBackdropSelect" class="studio-select">
+              <option value="#E9E9EB">Studio Light Grey (#E9E9EB)</option>
+              <option value="#DFDCE4">Warm Architectural Grey (#DFDCE4)</option>
+              <option value="#D9D9D9">Neutral Studio Grey (#D9D9D9)</option>
+              <option value="#E9EEF6">Cool Daylight Grey (#E9EEF6)</option>
+              <option value="#B7BBBE">Mid Architectural Grey (#B7BBBE)</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="field-label" for="studioHeroInput">Hero Display Heading (Montserrat)</label>
-          <input type="text" id="studioHeroInput" class="studio-input" maxlength="80" />
-        </div>
-
-        <div class="two-col-inputs">
-          <div>
-            <label class="field-label" for="studioBadgeTitleInput">Emblem / Callout Title (Montserrat)</label>
-            <input type="text" id="studioBadgeTitleInput" class="studio-input" maxlength="48" />
-          </div>
-          <div>
-            <label class="field-label" for="studioEmblemCodeInput">Emblem Seal Text</label>
-            <input type="text" id="studioEmblemCodeInput" class="studio-input" maxlength="24" />
-          </div>
+          <label class="field-label" for="studioPromptInput">Article-Driven Architectural Prompt (Phase 1: No Furniture SKUs)</label>
+          <textarea id="studioPromptInput" class="studio-textarea"></textarea>
         </div>
 
         <div>
-          <label class="field-label" for="studioSubtextInput">Subtext Copy (Rubik)</label>
-          <textarea id="studioSubtextInput" class="studio-textarea" maxlength="190"></textarea>
+          <label class="field-label" for="geminiImgKeyInput">Gemini API Key (Saved Locally for Instant Re-Rendering)</label>
+          <input type="password" id="geminiImgKeyInput" class="studio-input" placeholder="AIzaSy..." />
         </div>
 
-        <div>
-          <label class="field-label" for="studioBgUpload">Optional: Upload Custom Top Photo</label>
-          <input type="file" id="studioBgUpload" accept="image/*" class="studio-input" />
-        </div>
+        <div id="aiRenderStatus" style="font-family:'Rubik',sans-serif;font-size:0.78rem;color:#131742;"></div>
 
         <div class="studio-actions">
-          <button type="button" class="copy-btn creative-btn" id="downloadPngBtn">Download Campaign PNG</button>
-          <button type="button" class="copy-btn secondary" id="clearCustomImgBtn">Reset Scene</button>
+          <button type="button" class="copy-btn creative-btn" id="renderAiImageBtn">Render AI Image</button>
+          <a id="downloadAiPngBtn" class="copy-btn secondary" download="durian-workspaces-creative.png" style="display:none;">Download PNG</a>
         </div>
       </div>
     </div>
@@ -716,7 +720,7 @@
     let ALL_POSTS = [];
     let currentPillar = "All";
     let activeCreativePost = null;
-    let uploadedTopImg = null;
+    let currentRenderedDataUrl = "";
 
     function clientComputeSeoGeo(post) {
       if (post.seoGeo && typeof post.seoGeo.total === "number") return post.seoGeo;
@@ -746,7 +750,7 @@
 
     function formatStamp(post) {
       if (post.istTimestamp) return post.istTimestamp;
-      if (!post.createdAt) return "02 Dec 2026, 05:57 pm IST";
+      if (!post.createdAt) return "03 Dec 2026, 11:00 am IST";
       const d = new Date(post.createdAt);
       if (Number.isNaN(d.getTime())) return post.createdAt;
       return d.toLocaleString("en-IN", {
@@ -805,7 +809,7 @@
       dispatchModal.classList.remove("open");
     });
     document.getElementById("saveDispatchConfigBtn").addEventListener("click", () => {
-      localStorage.setItem("dw_gh_repo", document.getElementById("ghRepoInput").value.trim());
+      localStorage.setItem("dw_gh_repo", document.getElementById("ghRepoInput").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/$/, ""));
       localStorage.setItem("dw_gh_pat", document.getElementById("ghTokenInput").value.trim());
       dispatchModal.classList.remove("open");
     });
@@ -814,6 +818,7 @@
       const btn = document.getElementById("generateNowBtn");
       const banner = document.getElementById("genStatusBanner");
       const pillar = document.getElementById("genPillarSelect").value;
+      const topicHint = document.getElementById("genTopicHintInput").value.trim();
       const customUrl = document.getElementById("genCustomUrlInput").value.trim();
 
       if (pillar === "Product Spotlight") {
@@ -822,7 +827,13 @@
         return;
       }
 
-      const repo = localStorage.getItem("dw_gh_repo") || "";
+      if (customUrl && !/^https?:\/\/.+\/.+/i.test(customUrl)) {
+        banner.className = "gen-status-banner visible error";
+        banner.textContent = "Field 3 must be a full https:// article URL (use Field 2 for topic phrases like '40 years of legacy').";
+        return;
+      }
+
+      const repo = (localStorage.getItem("dw_gh_repo") || "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/$/, "");
       const token = localStorage.getItem("dw_gh_pat") || "";
       if (!repo || !token) {
         dispatchModal.classList.add("open");
@@ -830,9 +841,9 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Dispatching Research Run...";
+      btn.textContent = "Dispatching Run...";
       banner.className = "gen-status-banner visible";
-      banner.textContent = `Triggering GitHub Actions crawler & 3x audit gate for "${pillar}"...`;
+      banner.textContent = `Triggering GitHub Actions crawler, 3x compliance check, and Gemini image renderer for "${pillar}"...`;
 
       try {
         const res = await fetch(
@@ -848,7 +859,8 @@
               ref: "main",
               inputs: {
                 pillar,
-                custom_url: customUrl
+                custom_url: customUrl,
+                topic_hint: topicHint
               }
             })
           }
@@ -856,9 +868,10 @@
 
         if (res.status === 204) {
           banner.className = "gen-status-banner visible";
-          banner.textContent = `Workflow started for "${pillar}"! Crawling articles, checking compliance 3x, and scoring SEO & GEO. Auto-refreshing feed in 35 seconds...`;
+          banner.textContent = `Workflow started for "${pillar}"! Crawling articles, auditing 3x, and rendering 1:1 studio creative. Auto-refreshing in 45 seconds...`;
           document.getElementById("genCustomUrlInput").value = "";
-          setTimeout(() => { loadPosts(); }, 35000);
+          document.getElementById("genTopicHintInput").value = "";
+          setTimeout(() => { loadPosts(); }, 45000);
         } else {
           const errText = await res.text();
           banner.className = "gen-status-banner visible error";
@@ -866,295 +879,141 @@
         }
       } catch (err) {
         banner.className = "gen-status-banner visible error";
-        banner.textContent = "Network error dispatching workflow: " + err.message;
+        banner.textContent = "Browser blocked request to api.github.com (check ad-blocker/network or verify owner/repo format): " + err.message;
       } finally {
         btn.disabled = false;
         btn.textContent = "Research & Generate Post";
       }
     });
 
-    function wrapCanvasLines(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
-      const words = String(text || "").split(/\s+/).filter(Boolean);
-      const lines = [];
-      let current = "";
-      for (const word of words) {
-        const test = current ? `${current} ${word}` : word;
-        if (ctx.measureText(test).width <= maxWidth) {
-          current = test;
-        } else {
-          if (current) lines.push(current);
-          current = word;
-          if (lines.length >= maxLines) break;
-        }
+    function buildDefaultArtPrompt(post) {
+      const bgHex = document.getElementById("studioBackdropSelect")?.value || "#E9E9EB";
+      if (post.imagePrompt && bgHex === "#E9E9EB") {
+        return post.imagePrompt;
       }
-      if (current && lines.length < maxLines) lines.push(current);
-      lines.forEach((line, idx) => ctx.fillText(line, x, y + idx * lineHeight));
-      return y + lines.length * lineHeight;
-    }
+      const topicContext = `${post.sourceTitle || post.heading} — ${post.extractedInsights || post.creativeSubtext || ""}`
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 300);
 
-    function drawCurvedArcText(ctx, text, centerX, centerY, radius, startAngle, endAngle) {
-      const chars = text.split("");
-      if (chars.length <= 1) return;
-      const step = (endAngle - startAngle) / (chars.length - 1);
-      ctx.save();
-      chars.forEach((ch, i) => {
-        const angle = startAngle + i * step;
-        ctx.save();
-        ctx.translate(centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius);
-        ctx.rotate(angle + Math.PI / 2);
-        ctx.fillText(ch, 0, 0);
-        ctx.restore();
-      });
-      ctx.restore();
-    }
-
-    function drawBottomCurvedArcText(ctx, text, centerX, centerY, radius, startAngle, endAngle) {
-      const chars = text.split("");
-      if (chars.length <= 1) return;
-      const step = (endAngle - startAngle) / (chars.length - 1);
-      ctx.save();
-      chars.forEach((ch, i) => {
-        const angle = startAngle - i * step;
-        ctx.save();
-        ctx.translate(centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius);
-        ctx.rotate(angle - Math.PI / 2);
-        ctx.fillText(ch, 0, 0);
-        ctx.restore();
-      });
-      ctx.restore();
-    }
-
-    function drawStudioFurnitureIllustration(ctx, width, baseY) {
-      const deskW = width * 0.66;
-      const deskX = (width - deskW) / 2;
-      const deskTopY = baseY - 115;
-
-      const shadowGrad = ctx.createLinearGradient(0, baseY - 25, 0, baseY + 35);
-      shadowGrad.addColorStop(0, "rgba(19, 23, 66, 0.08)");
-      shadowGrad.addColorStop(1, "rgba(19, 23, 66, 0)");
-      ctx.fillStyle = shadowGrad;
-      ctx.fillRect(deskX - 24, baseY - 12, deskW + 48, 42);
-
-      ctx.strokeStyle = "#d9dce4";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(deskX + 34, deskTopY + 10);
-      ctx.lineTo(deskX + 16, baseY);
-      ctx.moveTo(deskX + deskW - 34, deskTopY + 10);
-      ctx.lineTo(deskX + deskW - 16, baseY);
-      ctx.stroke();
-
-      ctx.fillStyle = "#b98a63";
-      ctx.fillRect(deskX, deskTopY, deskW, 12);
-      ctx.fillStyle = "#8c613e";
-      ctx.fillRect(deskX, deskTopY + 10, deskW, 4);
-
-      ctx.fillStyle = "#f7f8fb";
-      ctx.strokeStyle = "#cfd5e2";
-      ctx.lineWidth = 2;
-      const pedX = deskX + deskW * 0.45;
-      ctx.fillRect(pedX, deskTopY + 26, 78, 82);
-      ctx.strokeRect(pedX, deskTopY + 26, 78, 82);
-
-      [deskX + deskW * 0.27, deskX + deskW * 0.73].forEach(cx => {
-        ctx.strokeStyle = "#222632";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(cx, deskTopY + 42);
-        ctx.lineTo(cx, baseY - 8);
-        ctx.moveTo(cx - 34, baseY - 4);
-        ctx.lineTo(cx + 34, baseY - 4);
-        ctx.stroke();
-
-        ctx.fillStyle = "#252936";
-        ctx.beginPath();
-        ctx.roundRect(cx - 36, deskTopY + 30, 72, 14, 6);
-        ctx.fill();
-
-        ctx.fillStyle = "#2f3545";
-        ctx.beginPath();
-        ctx.roundRect(cx - 30, deskTopY - 56, 60, 82, 12);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect(cx - 20, deskTopY - 82, 40, 20, 8);
-        ctx.fill();
-      });
-    }
-
-    async function renderCampaignCanvas() {
-      await document.fonts.ready;
-      const canvas = document.getElementById("campaignCanvas");
-      const aspect = document.getElementById("studioAspectSelect").value;
-      const theme = document.getElementById("studioThemeSelect").value;
-
-      const width = 1080;
-      const height = aspect === "4:5" ? 1350 : 1080;
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-
-      const splitY = Math.round(height * 0.44);
-
-      ctx.fillStyle = "#eceef4";
-      ctx.fillRect(0, 0, width, height);
-
-      if (uploadedTopImg) {
-        const scale = Math.max(width / uploadedTopImg.width, splitY / uploadedTopImg.height);
-        const drawW = uploadedTopImg.width * scale;
-        const drawH = uploadedTopImg.height * scale;
-        ctx.drawImage(uploadedTopImg, (width - drawW) / 2, (splitY - drawH) / 2, drawW, drawH);
-        ctx.fillStyle = "rgba(17, 23, 38, 0.34)";
-        ctx.fillRect(0, 0, width, splitY);
-      } else if (theme === "forest") {
-        const skyGrad = ctx.createLinearGradient(0, 0, width, splitY);
-        skyGrad.addColorStop(0, "#233a2c");
-        skyGrad.addColorStop(0.55, "#3f5f3c");
-        skyGrad.addColorStop(1, "#6f8a52");
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, width, splitY);
-
-        ctx.fillStyle = "rgba(25, 42, 31, 0.55)";
-        ctx.beginPath();
-        ctx.moveTo(0, splitY * 0.62);
-        ctx.quadraticCurveTo(width * 0.35, splitY * 0.42, width * 0.72, splitY * 0.68);
-        ctx.lineTo(width, splitY * 0.55);
-        ctx.lineTo(width, splitY);
-        ctx.lineTo(0, splitY);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(18, 32, 24, 0.62)";
-        ctx.beginPath();
-        ctx.moveTo(0, splitY * 0.78);
-        ctx.quadraticCurveTo(width * 0.52, splitY * 0.56, width, splitY * 0.8);
-        ctx.lineTo(width, splitY);
-        ctx.lineTo(0, splitY);
-        ctx.closePath();
-        ctx.fill();
-      } else if (theme === "architecture") {
-        const archGrad = ctx.createLinearGradient(0, 0, width, splitY);
-        archGrad.addColorStop(0, "#131742");
-        archGrad.addColorStop(1, "#2a356e");
-        ctx.fillStyle = archGrad;
-        ctx.fillRect(0, 0, width, splitY);
-
-        ctx.strokeStyle = "rgba(255,255,255,0.09)";
-        ctx.lineWidth = 2;
-        for (let gx = 90; gx < width; gx += 120) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, splitY);
-          ctx.stroke();
-        }
-      } else {
-        ctx.fillStyle = "#dfe3ec";
-        ctx.fillRect(0, 0, width, splitY);
-        ctx.fillStyle = "#c8102e";
-        ctx.fillRect(0, 0, width, 10);
-      }
-
-      const isLightTop = !uploadedTopImg && theme === "minimal-grey";
-
-      ctx.fillStyle = "#c89d28";
-      ctx.beginPath();
-      ctx.ellipse(width - 146, 62, 62, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#11131a";
-      ctx.font = "900 22px 'Merriweather', serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("Durian", width - 146, 63);
-
-      ctx.fillStyle = isLightTop ? "#131742" : "#ffffff";
-      ctx.font = "700 26px 'Montserrat', sans-serif";
-      ctx.fillText("WorkSpaces", width - 146, 104);
-      ctx.textAlign = "left";
-
-      const heroHeading = document.getElementById("studioHeroInput").value.trim() || "Designed for Better Indoor Air.";
-      ctx.fillStyle = isLightTop ? "#131742" : "#ffffff";
-      ctx.font = "800 58px 'Montserrat', sans-serif";
-      ctx.textBaseline = "top";
-      wrapCanvasLines(ctx, heroHeading, 76, Math.round(splitY * 0.34), 560, 70, 3);
-
-      const lowerTop = splitY + 58;
-      ctx.fillStyle = "#6c8c3c";
-      ctx.fillRect(76, lowerTop, 46, 6);
-
-      const badgeTitle = document.getElementById("studioBadgeTitleInput").value.trim() || "GREENGUARD Gold Certified";
-      ctx.fillStyle = "#181c26";
-      ctx.font = "700 36px 'Montserrat', sans-serif";
-      const afterTitleY = wrapCanvasLines(ctx, badgeTitle, 76, lowerTop + 24, 470, 44, 2);
-
-      const subtext = document.getElementById("studioSubtextInput").value.trim();
-      ctx.fillStyle = "#3f4656";
-      ctx.font = "400 25px 'Rubik', sans-serif";
-      wrapCanvasLines(ctx, subtext, 76, afterTitleY + 14, 465, 36, 4);
-
-      const cardW = 240;
-      const cardH = 264;
-      const cardX = width - 355;
-      const cardY = splitY - Math.round(cardH * 0.48);
-
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(cardX, cardY, cardW, cardH, 28);
-      ctx.fill();
-      ctx.stroke();
-
-      const sealCode = document.getElementById("studioEmblemCodeInput").value.trim() || "GREENGUARD";
-      ctx.fillStyle = "#5c8c2a";
-      ctx.beginPath();
-      ctx.roundRect(cardX + 34, cardY + 34, cardW - 68, cardH - 68, 16);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(cardX + cardW / 2, cardY + 86, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#5c8c2a";
-      ctx.font = "900 18px 'Montserrat', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("DW", cardX + cardW / 2, cardY + 87);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 18px 'Montserrat', sans-serif";
-      ctx.fillText(sealCode.toUpperCase().slice(0, 14), cardX + cardW / 2, cardY + 136);
-
-      ctx.fillStyle = "#c89d28";
-      ctx.fillRect(cardX + 46, cardY + 158, cardW - 92, 34);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 16px 'Montserrat', sans-serif";
-      ctx.fillText("VERIFIED", cardX + cardW / 2, cardY + 176);
-
-      const centerX = cardX + cardW / 2;
-      const centerY = cardY + cardH / 2;
-      ctx.fillStyle = "#2b3040";
-      ctx.font = "700 13px 'Montserrat', sans-serif";
-      drawCurvedArcText(ctx, "A HEALTHIER WORKPLACE", centerX, centerY, 152, -Math.PI * 0.82, -Math.PI * 0.18);
-      drawBottomCurvedArcText(ctx, "FOR PEOPLE AND THE PLANET", centerX, centerY, 156, Math.PI * 0.84, Math.PI * 0.16);
-      ctx.restore();
-
-      drawStudioFurnitureIllustration(ctx, width, height - 38);
+      return [
+        "Minimal luxury commercial architectural photography in a 1:1 square layout.",
+        `Subject (positioned seamlessly on the right half of the frame without any boxed border): pure architectural spatial geometry, permanent materials (travertine, matte architectural plaster, warm natural oak louvers, acoustic wall baffles, recessed linear daylight reveals) interpreting the article theme: ${topicContext}.`,
+        `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
+        "Strict Rules: NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
+      ].join(" ");
     }
 
     function openCreativeStudio(post) {
       activeCreativePost = post;
-      document.getElementById("studioHeroInput").value = post.creativeHeroHeadline || post.heading || "";
-      document.getElementById("studioBadgeTitleInput").value = post.creativeBadgeTitle || post.certBadge || post.pillar || "";
-      document.getElementById("studioEmblemCodeInput").value = (post.certBadge || post.pillar || "VERIFIED").toUpperCase();
-      document.getElementById("studioSubtextInput").value = post.creativeSubtext || (post.body || "").split("\n")[0].slice(0, 130);
+      document.getElementById("geminiImgKeyInput").value = localStorage.getItem("dw_gemini_key") || "";
+      document.getElementById("studioPromptInput").value = buildDefaultArtPrompt(post);
+      document.getElementById("aiRenderStatus").textContent = "";
+
+      const imgEl = document.getElementById("renderedAiImg");
+      const placeholder = document.getElementById("aiRenderPlaceholder");
+      const dlBtn = document.getElementById("downloadAiPngBtn");
+
+      if (post.imageUrl) {
+        imgEl.src = post.imageUrl;
+        imgEl.style.display = "block";
+        placeholder.style.display = "none";
+        dlBtn.href = post.imageUrl;
+        dlBtn.style.display = "inline-flex";
+      } else {
+        imgEl.style.display = "none";
+        placeholder.style.display = "block";
+        dlBtn.style.display = "none";
+      }
+
       document.getElementById("studioModal").classList.add("open");
-      renderCampaignCanvas();
     }
 
     function closeCreativeStudio() {
       document.getElementById("studioModal").classList.remove("open");
       activeCreativePost = null;
     }
+
+    document.getElementById("studioBackdropSelect").addEventListener("change", () => {
+      if (activeCreativePost) {
+        document.getElementById("studioPromptInput").value = buildDefaultArtPrompt(activeCreativePost);
+      }
+    });
+
+    document.getElementById("renderAiImageBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("renderAiImageBtn");
+      const statusEl = document.getElementById("aiRenderStatus");
+      const apiKey = document.getElementById("geminiImgKeyInput").value.trim();
+      const prompt = document.getElementById("studioPromptInput").value.trim();
+      const aspectRatio = document.getElementById("studioAspectSelect").value;
+
+      if (!apiKey) {
+        statusEl.style.color = "#c8102e";
+        statusEl.textContent = "Enter your Gemini API key above to render images directly.";
+        return;
+      }
+      localStorage.setItem("dw_gemini_key", apiKey);
+
+      btn.disabled = true;
+      btn.textContent = "Rendering AI Image...";
+      statusEl.style.color = "#131742";
+      statusEl.textContent = "Generating studio-grade architectural visual via Gemini Image API...";
+
+      const models = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+      let rendered = false;
+
+      for (const model of models) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseModalities: ["IMAGE"],
+                  imageConfig: { aspectRatio }
+                }
+              })
+            }
+          );
+          if (!res.ok) continue;
+
+          const data = await res.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find(p => p.inlineData?.data);
+          if (!imgPart) continue;
+
+          const mime = imgPart.inlineData.mimeType || "image/png";
+          currentRenderedDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+
+          const imgEl = document.getElementById("renderedAiImg");
+          imgEl.src = currentRenderedDataUrl;
+          imgEl.style.display = "block";
+          document.getElementById("aiRenderPlaceholder").style.display = "none";
+
+          const dlBtn = document.getElementById("downloadAiPngBtn");
+          dlBtn.href = currentRenderedDataUrl;
+          dlBtn.style.display = "inline-flex";
+
+          statusEl.style.color = "#176b45";
+          statusEl.textContent = `Rendered cleanly via ${model} (${aspectRatio}).`;
+          rendered = true;
+          break;
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      }
+
+      if (!rendered) {
+        statusEl.style.color = "#c8102e";
+        statusEl.textContent = "Image rendering failed—verify your Gemini API key has image generation quota.";
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Render AI Image";
+    });
 
     function renderResearchTab(q) {
       const grid = document.getElementById("postsGrid");
@@ -1215,7 +1074,7 @@
             <div class="card-actions">
               <button type="button" class="copy-btn teal-btn" data-copy-brief-idx="${idx}">Copy Editorial Brief</button>
               <a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer" class="copy-btn secondary">Open Source &nearr;</a>
-              <button type="button" class="copy-btn creative-btn" data-research-creative-idx="${idx}">1:1 Creative</button>
+              <button type="button" class="copy-btn creative-btn" data-research-creative-idx="${idx}">Render AI Visual</button>
             </div>
           </article>
         `;
@@ -1272,7 +1131,7 @@
         grid.innerHTML = `
           <div class="empty-state">
             <h3>Product Spotlight Is Waiting for Your Product Data</h3>
-            <p>No product catalogue has been added yet. Share your Durian Workspaces product data to unlock Product Spotlight posts.</p>
+            <p>Phase 1 locks Product Spotlight until your Durian Workspaces product catalogue is uploaded.</p>
           </div>
         `;
         return;
@@ -1292,6 +1151,7 @@
                 <span>SEO &amp; GEO Score: ${sg.total}/100 (${sg.grade})</span>
                 <span class="seogeo-breakdown">SEO ${sg.seoScore}/50 &bull; GEO ${sg.geoScore}/50</span>
               </div>
+              ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.heading)}" class="card-creative-thumb" loading="lazy" />` : ""}
               <h3>${escapeHtml(post.heading)}</h3>
               <div class="body-copy">${escapeHtml(post.body)}</div>
               <div class="source-bar">
@@ -1303,7 +1163,7 @@
             <div class="card-actions">
               <button type="button" class="copy-btn" data-idx="${idx}" data-mode="full">Copy Full Post</button>
               <button type="button" class="copy-btn secondary" data-idx="${idx}" data-mode="body">Copy Body</button>
-              <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">Create Social Visual</button>
+              <button type="button" class="copy-btn creative-btn" data-creative-idx="${idx}">Render AI Visual</button>
             </div>
           </article>
         `;
@@ -1344,43 +1204,6 @@
     document.getElementById("closeStudioBtn").addEventListener("click", closeCreativeStudio);
     document.getElementById("studioModal").addEventListener("click", e => {
       if (e.target.id === "studioModal") closeCreativeStudio();
-    });
-
-    ["studioAspectSelect", "studioThemeSelect", "studioHeroInput", "studioBadgeTitleInput", "studioEmblemCodeInput", "studioSubtextInput"]
-      .forEach(id => {
-        document.getElementById(id).addEventListener("input", renderCampaignCanvas);
-        document.getElementById(id).addEventListener("change", renderCampaignCanvas);
-      });
-
-    document.getElementById("studioBgUpload").addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          uploadedTopImg = img;
-          renderCampaignCanvas();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("clearCustomImgBtn").addEventListener("click", () => {
-      uploadedTopImg = null;
-      document.getElementById("studioBgUpload").value = "";
-      renderCampaignCanvas();
-    });
-
-    document.getElementById("downloadPngBtn").addEventListener("click", () => {
-      const canvas = document.getElementById("campaignCanvas");
-      const hero = document.getElementById("studioHeroInput").value.trim() || "campaign";
-      const slug = hero.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
-      const link = document.createElement("a");
-      link.download = `durian-workspaces-${slug || "creative"}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
     });
 
     loadPosts();
