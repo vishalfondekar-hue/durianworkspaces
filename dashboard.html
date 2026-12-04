@@ -701,7 +701,7 @@
           <input type="password" id="geminiImgKeyInput" class="studio-input" placeholder="AIzaSy..." />
         </div>
 
-        <div id="aiRenderStatus" style="font-family:'Rubik',sans-serif;font-size:0.78rem;color:#131742;"></div>
+        <div id="aiRenderStatus" style="font-family:'Rubik',sans-serif;font-size:0.78rem;color:#131742;word-break:break-word;"></div>
 
         <div class="studio-actions">
           <button type="button" class="copy-btn creative-btn" id="renderAiImageBtn">Render AI Image</button>
@@ -973,6 +973,7 @@
 
       const models = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
       let rendered = false;
+      const errors = [];
 
       for (const model of models) {
         try {
@@ -990,12 +991,26 @@
               })
             }
           );
-          if (!res.ok) continue;
 
-          const data = await res.json();
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {}
+
+          if (!res.ok) {
+            const apiMsg = data?.error?.message || rawText.slice(0, 140) || `HTTP ${res.status}`;
+            console.warn(`Image model ${model} returned ${res.status}: ${apiMsg}`);
+            errors.push(`${model} (${res.status}): ${apiMsg}`);
+            continue;
+          }
+
           const parts = data?.candidates?.[0]?.content?.parts || [];
           const imgPart = parts.find(p => p.inlineData?.data);
-          if (!imgPart) continue;
+          if (!imgPart) {
+            errors.push(`${model}: Response did not include inline image data.`);
+            continue;
+          }
 
           const mime = imgPart.inlineData.mimeType || "image/png";
           currentRenderedDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
@@ -1014,13 +1029,15 @@
           rendered = true;
           break;
         } catch (err) {
-          statusEl.textContent = err.message;
+          errors.push(`${model}: ${err.message}`);
         }
       }
 
       if (!rendered) {
         statusEl.style.color = "#c8102e";
-        statusEl.textContent = "Image rendering failed—verify your Gemini API key has image generation quota.";
+        statusEl.textContent = errors.length
+          ? errors.join(" | ")
+          : "Image rendering failed—verify your Gemini API key has image generation quota.";
       }
 
       btn.disabled = false;
@@ -1222,3 +1239,6 @@
   </script>
 </body>
 </html>
+```[cite: 49]
+
+Once you paste this updated `dashboard.html` and click **RENDER AI IMAGE**, the red status line under the key field will print the exact API response message from Gemini if anything is rejected or throttled[cite: 49]. What exact error message does it show when you click **RENDER AI IMAGE**?
