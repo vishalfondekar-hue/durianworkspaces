@@ -730,7 +730,11 @@ async function generateArticleCreative(post, featuredProduct = null) {
         `Read this extracted source text from ${exactSourceUrl}:`,
         articleBodyForExtraction,
         TOPIC_HINT && i === 0 ? `Editorial Angle Hint from User: "${TOPIC_HINT}"` : "",
-        "Extract only generic, transferable workplace knowledge from this source for independent Durian Workspaces editorial use. The source may describe another company's own products.",
+        pillar === "Product Spotlight"
+          ? "For Product Spotlight, use ONLY the supplied verified Durian catalogue facts. Preserve the exact product line, category and listed attributes. Do not add unlisted features, dimensions, materials, finishes or performance claims."
+          : pillar === "Certifications"
+            ? "For Certifications, use ONLY the exact credential and verified registry facts supplied in the brand knowledge. Do not infer additional certifications or broaden the scope."
+            : "For non-product editorial pillars, extract only generic, transferable workplace knowledge from independent research. Never treat a third-party company claim as a Durian capability.",
         "Apply a strict SOURCE-TO-BRAND FIREWALL before writing:",
         "- KEEP only general industry knowledge, broad workplace principles, neutral design considerations, and commonly understood category-level concepts that are not exclusive to the source company.",
         "- DISCARD the source company's identity, product/model/range names, branded terminology, proprietary features, distinctive mechanisms/technology, unique configurations, exact dimensions/specifications/materials/finishes, product-level performance or safety claims, warranties, prices, certifications, manufacturing/installation claims, and sales promises.",
