@@ -399,7 +399,7 @@ async function callGemini(prompt, { useSearch = false, schema = null, temperatur
   return null;
 }
 
-async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts) {
+async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts, sourceTitle, sourceText, extractedInsights, knowledge) {
   const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
 
   if (pillar === "Product Spotlight" && !hasProducts) {
@@ -423,9 +423,23 @@ async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts) {
 
   const res = await callGemini(
     [
-      "CHECK 1 OF 3 (Compliance & Brand-Universal Gate): Verify this draft against Durian Workspaces rules.",
-      "Fail if it claims unverified certifications (ISO, BIS, SEFA, ZED, Sedex), invents product specs, names competitors, or sounds tied to a single competitor's proprietary product.",
-      JSON.stringify(draft)
+      "CHECK 1 OF 3 (Compliance, Source Neutrality & Brand-Universal Gate): Verify this draft against Durian Workspaces rules.",
+      "CRITICAL EXTERNAL-SOURCE FIREWALL: The source may belong to another furniture brand or describe that source brand's own product. Separate transferable, generic workplace knowledge from source-owned/proprietary information.",
+      "ALLOW: broad workplace principles, general design considerations, commonly understood furniture categories, neutral ergonomic concepts, and general observations that do not identify or imply ownership of the source brand's product.",
+      "DO NOT TRANSFER TO DURIAN: source company's name, product/model/range names, proprietary feature names, unique mechanisms or technology, exact specifications/dimensions/materials/finishes/configurations, performance or safety claims, certifications, warranties, pricing, manufacturing claims, product availability, and distinctive marketing language. These may be used for Durian only if independently confirmed in the supplied Durian brand knowledge or verified product catalogue.",
+      "Do not convert a source brand's product claim into first-person Durian language such as 'our', 'we offer', 'our workstations', or imply Durian sells the same product. If a category or capability is not verified for Durian, discuss it only as a general industry/workplace consideration, without product ownership or a Durian sales claim.",
+      "Reject close paraphrases of source copy. The post must be independently written and should communicate only the generic insight that remains after proprietary details are removed.",
+      "Also fail for unverified certifications (ISO, BIS, SEFA, ZED, Sedex), invented Durian product specs, competitor names, or unsupported Durian product/service claims.",
+      "Source title: " + String(sourceTitle || ""),
+      "Source text for comparison: " + String(sourceText || "").slice(0, 6500),
+      "Permitted generic insight brief: " + String(extractedInsights || ""),
+      "Durian verified brand knowledge: " + JSON.stringify({
+        brand: knowledge?.brand,
+        productCatalog: (knowledge?.productCatalog || []).filter(p => p.promotedOnLinkedIn === true && p.catalogueSpecsUploaded === true),
+        verifiedProductCertifications: knowledge?.verifiedProductCertifications,
+        confirmedOrganizationalAndErgonomicCredentials: knowledge?.confirmedOrganizationalAndErgonomicCredentials
+      }),
+      "Draft to audit: " + JSON.stringify(draft)
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
@@ -721,11 +735,17 @@ async function generateArticleCreative(post, featuredProduct = null) {
         `Read this extracted source text from ${exactSourceUrl}:`,
         articleBodyForExtraction,
         TOPIC_HINT && i === 0 ? `Editorial Angle Hint from User: "${TOPIC_HINT}"` : "",
-        "Rewrite the core workplace takeaways so they are 100% copyright-safe for Durian Workspaces and written in crisp, simple, natural editorial English.",
+        "Extract only generic, transferable workplace knowledge from this source for independent Durian Workspaces editorial use. The source may describe another company's own products.",
+        "Apply a strict SOURCE-TO-BRAND FIREWALL before writing:",
+        "- KEEP only general industry knowledge, broad workplace principles, neutral design considerations, and commonly understood category-level concepts that are not exclusive to the source company.",
+        "- DISCARD the source company's identity, product/model/range names, branded terminology, proprietary features, distinctive mechanisms/technology, unique configurations, exact dimensions/specifications/materials/finishes, product-level performance or safety claims, warranties, prices, certifications, manufacturing/installation claims, and sales promises.",
+        "- Never imply Durian offers a product or capability merely because it appears on the source website. A capability can be attributed to Durian only when independently supported by the verified Durian brand knowledge/product catalogue supplied below.",
+        "- Do not paraphrase the source's marketing copy. Reframe the generic idea in original language and keep the source URL only as research provenance.",
         "Rules:",
         "- Write 3 short, clear bullet points in plain, natural words (no jargon, no stiff corporate filler).",
-        "- For Product Spotlight, reference ONLY the verified product name, category, and catalogue attributes provided above.",
-        "- Strip out ALL competitor brand names and unverified certifications."
+        "- For Product Spotlight, reference ONLY the verified promoted product name, category, and catalogue attributes provided above.",
+        "- Strip out ALL competitor brand names and unverified certifications.",
+        "- If no genuinely generic and useful insight remains after removing proprietary details, return exactly: NO_TRANSFERABLE_INSIGHT."
       ].filter(Boolean).join("\n\n"),
       { useSearch: false, temperature: 0.35 }
     );
@@ -733,6 +753,10 @@ async function generateArticleCreative(post, featuredProduct = null) {
     const extractedInsights = sanitizeBrandCopy(
       insightRes?.text || `Practical, generalized workplace takeaways adapted from ${exactSourceTitle}.`
     );
+    if (/NO_TRANSFERABLE_INSIGHT/i.test(extractedInsights)) {
+      console.warn(`Skipping [${pillar}]: source contains no safe, transferable generic insight.`);
+      continue;
+    }
 
     let feedbackNotes = "";
     let approvedPost = null;
@@ -749,13 +773,15 @@ async function generateArticleCreative(post, featuredProduct = null) {
         "STRICT RULES:",
         "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
         "2. ONE FOCUS PER POST: Stay focused on one clear idea, product line, or single certification ('no khichdi').",
-        "3. UNIVERSAL WORKSPACE ALIGNMENT: Zero competitor names, zero unverified ISO/BIS/SEFA/ZED/Sedex claims.",
-        "4. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
-        "5. CAMPAIGN CREATIVE FIELDS:",
+        "3. SOURCE-TO-BRAND FIREWALL: Use only generic, non-proprietary workplace insights from external sources. Never transfer another brand's product/model names, unique features, technology, specifications, finishes, performance/safety claims, certifications, warranties, pricing, manufacturing claims, or marketing language to Durian.",
+        "4. DURlAN CLAIMS MUST BE VERIFIED: Do not say 'our' or 'we offer' for a product/category/capability unless it is explicitly supported by the verified Durian brand knowledge or a promoted product with uploaded catalogue specifications. Otherwise discuss it only as a general industry principle, not a Durian offering.",
+        "5. UNIVERSAL WORKSPACE ALIGNMENT: Zero competitor names, zero unverified ISO/BIS/SEFA/ZED/Sedex claims.",
+        "6. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
+        "7. CAMPAIGN CREATIVE FIELDS:",
         "   - creativeHeroHeadline: Short 4-7 word poster headline.",
         "   - creativeBadgeTitle: Short badge title.",
         "   - creativeSubtext: Crisp 1-sentence subtext (max 115 chars) for the creative poster.",
-        "6. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
+        "8. AVOID DUPLICATES: Do not repeat any of the Recent Headings below.",
         feedbackNotes ? `FIX THESE AUDIT NOTES:\n${feedbackNotes}` : "",
         "Editorial Brief:\n" + extractedInsights,
         "Verified Brand Knowledge:\n" + JSON.stringify({
@@ -787,7 +813,10 @@ async function generateArticleCreative(post, featuredProduct = null) {
         creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
       };
 
-      const c1 = await checkPass1Compliance(candidate, pillar, exactSourceUrl, Boolean(featuredProduct));
+      const c1 = await checkPass1Compliance(
+        candidate, pillar, exactSourceUrl, Boolean(featuredProduct),
+        exactSourceTitle, articleBodyForExtraction, extractedInsights, knowledge
+      );
       if (!c1.passed) {
         feedbackNotes = `Check 1 failed: ${c1.reason}`;
         console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
