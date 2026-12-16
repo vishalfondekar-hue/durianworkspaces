@@ -172,7 +172,7 @@ function isStrictFinalArticleUrl(rawUrl) {
 
     const parts = parsed.pathname.split("/").filter(Boolean);
     const lastPart = (parts[parts.length - 1] || "").toLowerCase();
-    if (parsed.search.length > 2 && /brand-name=|keywords=|node\\/\\d+|all=1/i.test(parsed.href)) return true;
+    if (parsed.search.length > 2 && /brand-name=|keywords=|node\/\d+|all=1/i.test(parsed.href)) return true;
     if (parts.length === 0) return false;
     if (NON_FINAL_PATH_SLUGS.has(lastPart)) return false;
     if (IRRELEVANT_TOPIC_REGEX.test(parsed.pathname)) return false;
