@@ -547,14 +547,22 @@ async function checkPass3PillarFit(draft, pillar) {
 
   let pillarsToGenerate = [];
   if (TARGET_PILLAR && activePillars.includes(TARGET_PILLAR)) {
+    // Manual dispatch can still target any pillar and supply a final article URL.
     pillarsToGenerate = [TARGET_PILLAR];
   } else {
-    const startIdx = cleanExisting[0]?.pillar && activePillars.includes(cleanExisting[0].pillar)
-      ? (activePillars.indexOf(cleanExisting[0].pillar) + 1) % activePillars.length
-      : 0;
-    pillarsToGenerate = Array.from({ length: POSTS_PER_RUN }, (_, i) =>
-      activePillars[(startIdx + i) % activePillars.length]
-    );
+    // Scheduled runs rotate only through pillars backed by verified first-party data.
+    // Editorial research pillars remain available through manual dispatch with a source URL.
+    const scheduledPillars = [];
+    if (hasProductData) scheduledPillars.push("Product Spotlight");
+    if (Array.isArray(knowledge.verifiedProductCertifications) && knowledge.verifiedProductCertifications.length) {
+      scheduledPillars.push("Certifications");
+    }
+    if (scheduledPillars.length === 0) {
+      scheduledPillars.push(...activePillars.filter(p => p !== "Product Spotlight"));
+    }
+    const lastScheduledPillar = cleanExisting.find(p => scheduledPillars.includes(p.pillar))?.pillar;
+    const lastIdx = lastScheduledPillar ? scheduledPillars.indexOf(lastScheduledPillar) : -1;
+    pillarsToGenerate = [scheduledPillars[(lastIdx + 1) % scheduledPillars.length]];
   }
 
   const addedPosts = [];
@@ -667,15 +675,21 @@ async function checkPass3PillarFit(draft, pillar) {
             ? "For Certifications, use the exact credential, verified listing count, registry evidence and business meaning supplied in Durian brand knowledge. These are Durian-verified facts and must be the subject of the post; do not replace them with generic workplace advice or invent additional credentials."
             : "For non-product, non-certification editorial pillars, extract only generic, transferable workplace knowledge from independent research. Never treat a third-party company claim as a Durian capability.",
         "Apply a strict SOURCE-TO-BRAND FIREWALL before writing:",
-        "- KEEP only general industry knowledge, broad workplace principles, neutral design considerations, and commonly understood category-level concepts that are not exclusive to the source company.",
-        "- DISCARD the source company's identity, product/model/range names, branded terminology, proprietary features, distinctive mechanisms/technology, unique configurations, exact dimensions/specifications/materials/finishes, product-level performance or safety claims, warranties, prices, certifications, manufacturing/installation claims, and sales promises.",
+        pillar === "Certifications"
+          ? "- KEEP only the exact Durian-verified credential, registry evidence, verified listing count and supplied business meaning for this single certification."
+          : "- KEEP only general industry knowledge, broad workplace principles, neutral design considerations, and commonly understood category-level concepts that are not exclusive to the source company.",
+        pillar === "Certifications"
+          ? "- DISCARD unverified credentials, unrelated certifications, unsupported performance claims, competitor references and any details not present in the supplied verified brand knowledge."
+          : "- DISCARD the source company's identity, product/model/range names, branded terminology, proprietary features, distinctive mechanisms/technology, unique configurations, exact dimensions/specifications/materials/finishes, product-level performance or safety claims, warranties, prices, certifications, manufacturing/installation claims, and sales promises.",
         "- Never imply Durian offers a product or capability merely because it appears on the source website. A capability can be attributed to Durian only when independently supported by the verified Durian brand knowledge/product catalogue supplied below.",
         "- Do not paraphrase the source's marketing copy. Reframe the generic idea in original language and keep the source URL only as research provenance.",
         "Rules:",
         "- Write 3 short, clear bullet points in plain, natural words (no jargon, no stiff corporate filler).",
         "- For Product Spotlight, reference ONLY the verified promoted product name, category, and catalogue attributes provided above.",
         "- Strip out ALL competitor brand names and unverified certifications.",
-        "- If no genuinely generic and useful insight remains after removing proprietary details, return exactly: NO_TRANSFERABLE_INSIGHT."
+        pillar === "Certifications"
+          ? "- If no exact verified credential evidence remains in the supplied registry and brand knowledge, return exactly: NO_TRANSFERABLE_INSIGHT."
+          : "- If no genuinely generic and useful insight remains after removing proprietary details, return exactly: NO_TRANSFERABLE_INSIGHT."
       ].filter(Boolean).join("\n\n"),
       { useSearch: false, temperature: 0.35 }
     );
