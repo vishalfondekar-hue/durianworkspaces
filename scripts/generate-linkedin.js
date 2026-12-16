@@ -541,6 +541,11 @@ async function generateArticleCreative(post, featuredProduct = null) {
   fs.mkdirSync(CREATIVES_DIR, { recursive: true });
   const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", featuredProduct);
 
+  // Do not fabricate a Durian SKU image from text-only specs. Wait for the approved product photo.
+  if (post.pillar === "Product Spotlight") {
+    return { imageUrl: "", imagePrompt: prompt, creativeStatus: "awaiting-approved-product-photo" };
+  }
+
   for (const model of IMAGE_MODELS) {
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
