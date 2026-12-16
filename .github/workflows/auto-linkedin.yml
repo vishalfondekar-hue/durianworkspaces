@@ -43,6 +43,9 @@ jobs:
 
       - name: Generate Hourly LinkedIn Text Post
         env:
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_PILLAR: ${{ github.event.inputs.pillar }}
           CUSTOM_URL: ${{ github.event.inputs.custom_url }}
