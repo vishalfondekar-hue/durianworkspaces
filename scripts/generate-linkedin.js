@@ -15,8 +15,8 @@ const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
 const TEXT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
-// Keep hourly API load predictable: one approved text post per run.
-const POSTS_PER_RUN = 1;
+// Daily schedule target: two approved posts for each active pillar.
+const POSTS_PER_PILLAR = 2;
 
 const ALL_FIVE_PILLARS = [
   "Product Spotlight",
@@ -556,21 +556,19 @@ async function checkPass3PillarFit(draft, pillar) {
   const discoveredSubpages = await crawlWorkspaceArticles(knowledge);
   const usedUrls = new Set(cleanExisting.map(p => cleanUrl(p.sourceUrl || "")).filter(Boolean));
   const unreadSubpages = discoveredSubpages.filter(u => !usedUrls.has(u));
-  const candidateArticlePool = unreadSubpages.length > 0 ? unreadSubpages : discoveredSubpages;
+  const baseArticlePool = unreadSubpages.length > 0 ? unreadSubpages : discoveredSubpages;
+  // Six editorial posts are planned across Sustainability, Thought Leadership and Legacy.
+  // If only five trusted articles are available, allow a source to be revisited for a distinct angle.
+  const candidateArticlePool = TARGET_PILLAR ? baseArticlePool : [...baseArticlePool, ...baseArticlePool];
 
   let pillarsToGenerate = [];
   if (TARGET_PILLAR && activePillars.includes(TARGET_PILLAR)) {
     // Manual dispatch may still request a specific pillar.
     pillarsToGenerate = [TARGET_PILLAR];
   } else {
-    // Every scheduled run rotates through ALL active pillars automatically.
-    // Product and certification posts use verified first-party data; editorial
-    // pillars use the configured research articles discovered above.
-    const scheduledPillars = activePillars.slice();
-    const latestScheduledPost = cleanExisting.find(p => scheduledPillars.includes(p.pillar));
-    const lastIdx = latestScheduledPost ? scheduledPillars.indexOf(latestScheduledPost.pillar) : -1;
-    pillarsToGenerate = [scheduledPillars[(lastIdx + 1) % scheduledPillars.length]];
-    console.log(`Automatic pillar rotation: ${pillarsToGenerate[0]} (of ${scheduledPillars.length} active pillars).`);
+    // Daily batch: generate two posts for every active pillar, in pillar order.
+    pillarsToGenerate = activePillars.flatMap(pillar => Array(POSTS_PER_PILLAR).fill(pillar));
+    console.log(`Daily batch plan: ${POSTS_PER_PILLAR} posts x ${activePillars.length} active pillars = ${pillarsToGenerate.length} target posts.`);
   }
 
   const addedPosts = [];
@@ -653,7 +651,6 @@ async function checkPass3PillarFit(draft, pillar) {
       let loadedArticle = null;
       while (articleCursor < candidateArticlePool.length && !loadedArticle) {
         const nextUrl = candidateArticlePool[articleCursor++];
-        if (addedPosts.some(p => p.sourceUrl === nextUrl)) continue;
         console.log(`Reading final subpage article: ${nextUrl}`);
         loadedArticle = await readFullArticleFromUrl(nextUrl);
       }
