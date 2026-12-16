@@ -532,6 +532,14 @@ async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", featured
 }
 
 async function generateArticleCreative(post, featuredProduct = null) {
+  // Image generation is paused independently of text generation to avoid repeated
+  // Gemini image API calls while the configured project has no Free Tier image quota.
+  // Keep the creative prompt empty until an image provider is deliberately re-enabled.
+  if (process.env.ENABLE_GEMINI_IMAGE_GENERATION !== "true") {
+    console.log("Image generation is paused; saving approved text posts without image API calls.");
+    return { imageUrl: "", imagePrompt: "", creativeStatus: "image-generation-paused" };
+  }
+
   fs.mkdirSync(CREATIVES_DIR, { recursive: true });
   const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", featuredProduct);
 
