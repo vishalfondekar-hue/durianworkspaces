@@ -11,7 +11,7 @@ const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
 const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image"];
-const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
+const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 5;
 
 const ALL_FIVE_PILLARS = [
   "Product Spotlight",
@@ -69,6 +69,8 @@ const CERTIFICATION_SOURCES = [
 ];
 
 const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knoll|Okamura|Kokuyo|Vitra|Godrej Interio|Featherlite|Wipro Furniture|AFC India|AFC Furniture Solutions|AFC|GroundLab)\b/gi;
+const BLOCKED_SOURCE_HOSTS = /(^|\\.)afcindia\\.in$|(^|\\.)steelcase\\.com$|(^|\\.)hermanmiller\\.com$|(^|\\.)godrejenterprises\\.com$|(^|\\.)featherlitefurniture\\.com$/i;
+const APPROVED_RESEARCH_SOURCES = ["https://www.sciencedirect.com/science/article/pii/S0360132325001271","https://pubmed.ncbi.nlm.nih.gov/40392136/","https://www.cbre.co.in/insights/reports/2025-india-office-occupier-survey","https://link.springer.com/article/10.1007/s43545-026-01654-8","https://www.gallup.com/workplace/713372/rebuilding-indian-workplaces-for-the-future-report.aspx"];
 const UNVERIFIED_CLAIMS_REGEX = /\b(ISO\s*9001|ISO\s*14001|ISO\s*45001|ISO\s*50001|ISO\s*13485|ISO\s*37001|BIS\s*1763\d|SEFA\s*8M|SEFA\s*10|CDSCO|CE\s*Mark|Sedex|ZED\s*Bronze|ZED\s*Gold|India\s*Design\s*Mark|Indoor\s*Advantage\s*Gold)\b/i;
 const RAW_MM_DIMENSION_REGEX = /\b\d{3,4}\s*(?:[-–]\s*\d{3,4}\s*)?mm\b/i;
 
@@ -169,6 +171,8 @@ function isStrictFinalArticleUrl(rawUrl) {
     const parsed = new URL(normalized);
     if (!/^https?:$/i.test(parsed.protocol)) return false;
     if (/vertexaisearch\.cloud\.google\.com/i.test(parsed.hostname)) return false;
+    if (BLOCKED_SOURCE_HOSTS.test(parsed.hostname)) return false;
+    if (APPROVED_RESEARCH_SOURCES.includes(normalized)) return true;
 
     const parts = parsed.pathname.split("/").filter(Boolean);
     const lastPart = (parts[parts.length - 1] || "").toLowerCase();
@@ -442,7 +446,7 @@ async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts, sourc
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
-  return res?.parsed || { passed: true, reason: "OK" };
+  return res?.parsed || { passed: false, reason: "AI audit unavailable or invalid JSON; fail closed." };
 }
 
 async function checkPass2FocusAndOriginality(draft, topicLabel, existingPosts) {
