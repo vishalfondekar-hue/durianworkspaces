@@ -403,8 +403,9 @@ async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts, sourc
   if (pillar === "Product Spotlight" && !hasProducts) {
     return { passed: false, reason: "Product Spotlight requires spec-verified promoted products." };
   }
-  if (!isStrictFinalArticleUrl(sourceUrl)) {
-    return { passed: false, reason: `Source URL (${sourceUrl}) is not a strict final article/registry URL.` };
+  const isApprovedRegistry = pillar === "Certifications" && CERTIFICATION_SOURCES.some(item => cleanUrl(item.exactUrl) === cleanUrl(sourceUrl));
+  if (!isApprovedRegistry && !isStrictFinalArticleUrl(sourceUrl)) {
+    return { passed: false, reason: "Source URL (" + sourceUrl + ") is not an approved article/registry URL." };
   }
   if (BLOCKED_COMPETITORS.test(fullText)) {
     BLOCKED_COMPETITORS.lastIndex = 0;
