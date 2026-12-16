@@ -3,7 +3,13 @@ const path = require("path");
 
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
-const GEMINI_KEY = process.env.GEMINI_API_KEY;
+// Use independently provisioned Gemini API projects in priority order.
+const GEMINI_KEYS = [
+  process.env.GEMINI_API_KEY_1,
+  process.env.GEMINI_API_KEY_2,
+  process.env.GEMINI_API_KEY_3,
+  process.env.GEMINI_API_KEY // legacy single-key fallback
+].map(value => String(value || "").trim()).filter(Boolean);
 const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
 const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
@@ -99,8 +105,8 @@ const CHECK_RESPONSE_SCHEMA = {
   required: ["passed", "reason"]
 };
 
-if (!GEMINI_KEY) {
-  console.error("ERROR: GEMINI_API_KEY secret is missing in GitHub Actions secrets.");
+if (GEMINI_KEYS.length === 0) {
+  console.error("ERROR: Add GEMINI_API_KEY_1, GEMINI_API_KEY_2 and GEMINI_API_KEY_3 (or legacy GEMINI_API_KEY) to GitHub Actions secrets.");
   process.exit(1);
 }
 
@@ -354,64 +360,71 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
   const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
   for (const model of TEXT_MODELS) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature,
-            ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
-          }
-        };
-        if (useSearch) payload.tools = [{ google_search: {} }];
+    for (let keyIndex = 0; keyIndex < GEMINI_KEYS.length; keyIndex++) {
+      const apiKey = GEMINI_KEYS[keyIndex];
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature,
+              ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
+            }
+          };
+          if (useSearch) payload.tools = [{ google_search: {} }];
 
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
 
-        if (!res.ok) {
-          const errBody = await res.text();
-          console.warn(`Model ${model} returned ${res.status} (attempt ${attempt}/2): ${errBody.slice(0, 180)}`);
-          if (retryableStatuses.has(res.status) && attempt < 2) {
-            await sleep(1200 * attempt);
-            continue;
-          }
-          break;
-        }
-
-        const data = await res.json();
-        const responseText = data?.candidates?.[0]?.content?.parts
-          ?.map(p => p.text || "")
-          .join("\n")
-          .trim();
-        if (!responseText) {
-          console.warn(`Model ${model} returned no text content.`);
-          break;
-        }
-
-        let parsed = null;
-        if (schema) {
-          try {
-            parsed = safeJsonParse(responseText);
-          } catch (err) {
-            console.warn(`Model ${model} returned invalid structured JSON: ${err.message}`);
+          if (!res.ok) {
+            const errBody = await res.text();
+            const quotaError = res.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(errBody);
+            console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} returned ${res.status} (attempt ${attempt}/2): ${errBody.slice(0, 180)}`);
+            // Quota is project/key specific: move immediately to the next independent project.
+            if (quotaError) break;
+            if (retryableStatuses.has(res.status) && attempt < 2) {
+              await sleep(1200 * attempt);
+              continue;
+            }
             break;
           }
-          if (!parsed) break;
+
+          const data = await res.json();
+          const responseText = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("\\n")
+            .trim();
+          if (!responseText) {
+            console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned no text content.`);
+            break;
+          }
+
+          let parsed = null;
+          if (schema) {
+            try {
+              parsed = safeJsonParse(responseText);
+            } catch (err) {
+              console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned invalid structured JSON: ${err.message}`);
+              break;
+            }
+            if (!parsed) break;
+          }
+          if (keyIndex > 0) console.log(`Gemini fallback key ${keyIndex + 1} succeeded with model ${model}.`);
+          return { parsed, text: responseText };
+        } catch (err) {
+          console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} error (attempt ${attempt}/2): ${err.message}`);
+          if (attempt < 2) await sleep(1200 * attempt);
         }
-        return { parsed, text: responseText };
-      } catch (err) {
-        console.warn(`Model ${model} error (attempt ${attempt}/2): ${err.message}`);
-        if (attempt < 2) await sleep(1200 * attempt);
       }
     }
   }
+  console.error(`All ${GEMINI_KEYS.length} configured Gemini API key(s) and text models were exhausted or unavailable.`);
   return null;
 }
-
 async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts, sourceTitle, sourceText, extractedInsights, knowledge) {
   const fullText = `${draft.heading}\n${draft.body}\n${draft.hashtags}`;
 
