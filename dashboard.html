@@ -706,6 +706,7 @@
         <div class="studio-actions">
           <button type="button" class="copy-btn creative-btn" id="renderAiImageBtn">Render AI Image</button>
           <a id="downloadAiPngBtn" class="copy-btn secondary" download="durian-workspaces-creative.png" style="display:none;">Download PNG</a>
+          <button type="button" class="copy-btn teal-btn" id="saveAiCreativeBtn" style="display:none;">Save to Library</button>
         </div>
       </div>
     </div>
@@ -903,7 +904,7 @@
         "Minimal luxury commercial architectural photography in a 1:1 square layout.",
         `Subject (positioned seamlessly on the right half of the frame without any boxed border): pure architectural spatial geometry, permanent materials (travertine, matte architectural plaster, warm natural oak louvers, acoustic wall baffles, recessed linear daylight reveals) interpreting the article theme: ${topicContext}.`,
         `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
-        "Strict Rules: NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
+        "Strict Rules: Include relevant commercial workplace furniture when it supports the topic; no competitor brands, no embedded text, no letters, no numbers, no watermarks, no brand logos."
       ].join(" ");
     }
 
@@ -971,7 +972,7 @@
       statusEl.style.color = "#131742";
       statusEl.textContent = "Generating studio-grade visual via Gemini Image API...";
 
-      const models = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+      const models = ["gemini-2.5-flash-image", "gemini-3-pro-image"];
       let rendered = false;
       const errors = [];
 
@@ -1025,7 +1026,8 @@
           dlBtn.style.display = "inline-flex";
 
           statusEl.style.color = "#176b45";
-          statusEl.textContent = `Rendered cleanly via ${model} (${aspectRatio}).`;
+          statusEl.textContent = `Rendered cleanly via ${model} (${aspectRatio}). Click Save to Library to store it with this post.`;
+          document.getElementById("saveAiCreativeBtn").style.display = "inline-flex";
           rendered = true;
           break;
         } catch (err) {
