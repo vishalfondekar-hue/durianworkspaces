@@ -1,5 +1,9 @@
 name: Hourly Durian Workspaces LinkedIn Posts
 
+concurrency:
+  group: durian-linkedin-content-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
