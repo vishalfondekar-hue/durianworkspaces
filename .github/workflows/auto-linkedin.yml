@@ -2,7 +2,7 @@ name: Hourly Durian Workspaces LinkedIn Posts
 
 concurrency:
   group: durian-linkedin-content-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   push:
@@ -53,5 +53,5 @@ jobs:
         run: |
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
-          git add data/posts.json assets/creatives/
+          git add data/posts.json
           git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts & AI creatives" && git push)
