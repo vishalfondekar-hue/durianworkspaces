@@ -774,7 +774,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
         "1. CONCISE LINKEDIN LENGTH: Keep body between 500 and 950 characters total (6 to 9 short, punchy 1-2 sentence paragraphs separated by blank lines). Never write long blog essays.",
         "2. ONE FOCUS PER POST: Stay focused on one clear idea, product line, or single certification ('no khichdi').",
         "3. SOURCE-TO-BRAND FIREWALL: Use only generic, non-proprietary workplace insights from external sources. Never transfer another brand's product/model names, unique features, technology, specifications, finishes, performance/safety claims, certifications, warranties, pricing, manufacturing claims, or marketing language to Durian.",
-        "4. DURlAN CLAIMS MUST BE VERIFIED: Do not say 'our' or 'we offer' for a product/category/capability unless it is explicitly supported by the verified Durian brand knowledge or a promoted product with uploaded catalogue specifications. Otherwise discuss it only as a general industry principle, not a Durian offering.",
+        "4. DURIAN CLAIMS MUST BE VERIFIED: Do not say 'our' or 'we offer' for a product/category/capability unless it is explicitly supported by the verified Durian brand knowledge or a promoted product with uploaded catalogue specifications. Otherwise discuss it only as a general industry principle, not a Durian offering.",
         "5. UNIVERSAL WORKSPACE ALIGNMENT: Zero competitor names, zero unverified ISO/BIS/SEFA/ZED/Sedex claims.",
         "6. HASHTAGS: 4 to 5 space-separated #CamelCase hashtags starting with #DurianWorkspaces (no commas).",
         "7. CAMPAIGN CREATIVE FIELDS:",
