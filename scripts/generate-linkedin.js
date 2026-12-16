@@ -63,7 +63,7 @@ const CERTIFICATION_SOURCES = [
 ];
 
 const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knoll|Okamura|Kokuyo|Vitra|Godrej Interio|Featherlite|Wipro Furniture|AFC India|AFC Furniture Solutions|AFC|GroundLab)\b/gi;
-const BLOCKED_SOURCE_HOSTS = /(^|\\.)afcindia\\.in$|(^|\\.)steelcase\\.com$|(^|\\.)hermanmiller\\.com$|(^|\\.)godrejenterprises\\.com$|(^|\\.)featherlitefurniture\\.com$/i;
+const BLOCKED_SOURCE_HOSTS = /(afcindia|steelcase|hermanmiller|millerknoll|haworth|godrej|featherlite|wipro|okamura|kokuyo|vitra|knoll)/i;
 const APPROVED_RESEARCH_SOURCES = ["https://www.sciencedirect.com/science/article/pii/S0360132325001271","https://pubmed.ncbi.nlm.nih.gov/40392136/","https://www.cbre.co.in/insights/reports/2025-india-office-occupier-survey","https://link.springer.com/article/10.1007/s43545-026-01654-8","https://www.gallup.com/workplace/713372/rebuilding-indian-workplaces-for-the-future-report.aspx"];
 const UNVERIFIED_CLAIMS_REGEX = /\b(ISO\s*9001|ISO\s*14001|ISO\s*45001|ISO\s*50001|ISO\s*13485|ISO\s*37001|BIS\s*1763\d|SEFA\s*8M|SEFA\s*10|CDSCO|CE\s*Mark|Sedex|ZED\s*Bronze|ZED\s*Gold|India\s*Design\s*Mark|Indoor\s*Advantage\s*Gold)\b/i;
 const RAW_MM_DIMENSION_REGEX = /\b\d{3,4}\s*(?:[-–]\s*\d{3,4}\s*)?mm\b/i;
@@ -457,7 +457,7 @@ async function checkPass2FocusAndOriginality(draft, topicLabel, existingPosts) {
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
-  return res?.parsed || { passed: true, reason: "OK" };
+  return res?.parsed || { passed: false, reason: "AI audit unavailable or invalid JSON; fail closed." };
 }
 
 async function checkPass3PillarFit(draft, pillar) {
