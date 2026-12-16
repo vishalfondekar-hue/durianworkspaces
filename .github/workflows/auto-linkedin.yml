@@ -1,6 +1,10 @@
 name: Hourly Durian Workspaces LinkedIn Posts
 
 on:
+  push:
+    paths:
+      - "scripts/generate-linkedin.js"
+      - ".github/workflows/auto-linkedin.yml"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -31,7 +35,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Generate Hourly Posts & Gemini Studio Creatives
         env:
