@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Generate Hourly Posts & Gemini Studio Creatives
+      - name: Generate Hourly LinkedIn Text Post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_PILLAR: ${{ github.event.inputs.pillar }}
@@ -49,9 +49,9 @@ jobs:
           TOPIC_HINT: ${{ github.event.inputs.topic_hint }}
         run: node scripts/generate-linkedin.js
 
-      - name: Commit & Push New Posts & AI Creatives
+      - name: Commit & Push Approved Text Posts
         run: |
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
           git add data/posts.json
-          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn posts & AI creatives" && git push)
+          git diff --staged --quiet || (git commit -m "chore(content): hourly LinkedIn text post" && git push)
