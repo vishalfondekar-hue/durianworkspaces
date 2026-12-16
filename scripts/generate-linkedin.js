@@ -547,22 +547,17 @@ async function checkPass3PillarFit(draft, pillar) {
 
   let pillarsToGenerate = [];
   if (TARGET_PILLAR && activePillars.includes(TARGET_PILLAR)) {
-    // Manual dispatch can still target any pillar and supply a final article URL.
+    // Manual dispatch may still request a specific pillar.
     pillarsToGenerate = [TARGET_PILLAR];
   } else {
-    // Scheduled runs rotate only through pillars backed by verified first-party data.
-    // Editorial research pillars remain available through manual dispatch with a source URL.
-    const scheduledPillars = [];
-    if (hasProductData) scheduledPillars.push("Product Spotlight");
-    if (Array.isArray(knowledge.verifiedProductCertifications) && knowledge.verifiedProductCertifications.length) {
-      scheduledPillars.push("Certifications");
-    }
-    if (scheduledPillars.length === 0) {
-      scheduledPillars.push(...activePillars.filter(p => p !== "Product Spotlight"));
-    }
-    const lastScheduledPillar = cleanExisting.find(p => scheduledPillars.includes(p.pillar))?.pillar;
-    const lastIdx = lastScheduledPillar ? scheduledPillars.indexOf(lastScheduledPillar) : -1;
+    // Every scheduled run rotates through ALL active pillars automatically.
+    // Product and certification posts use verified first-party data; editorial
+    // pillars use the configured research articles discovered above.
+    const scheduledPillars = activePillars.slice();
+    const latestScheduledPost = cleanExisting.find(p => scheduledPillars.includes(p.pillar));
+    const lastIdx = latestScheduledPost ? scheduledPillars.indexOf(latestScheduledPost.pillar) : -1;
     pillarsToGenerate = [scheduledPillars[(lastIdx + 1) % scheduledPillars.length]];
+    console.log(`Automatic pillar rotation: ${pillarsToGenerate[0]} (of ${scheduledPillars.length} active pillars).`);
   }
 
   const addedPosts = [];
