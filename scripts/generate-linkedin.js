@@ -574,7 +574,8 @@ async function generateArticleCreative(post, featuredProduct = null) {
       console.warn(`Image generation error (${model}): ${err.message}`);
     }
   }
-  throw new Error("Gemini image generation failed: all configured image models returned no image. Check API key, model access and quota.");
+  console.warn("Creative generation unavailable (likely image quota/access). Saving the approved text post without an image so content generation is not blocked.");
+  return { imageUrl: "", imagePrompt: prompt, creativeStatus: "image-generation-unavailable" };
 }
 
 (async () => {
