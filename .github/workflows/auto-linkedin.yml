@@ -1,16 +1,13 @@
-name: Hourly Durian Workspaces LinkedIn Posts
+name: Daily Durian Workspaces LinkedIn Posts
 
 concurrency:
   group: durian-linkedin-content-${{ github.ref }}
   cancel-in-progress: false
 
 on:
-  push:
-    paths:
-      - "scripts/generate-linkedin.js"
-      - ".github/workflows/auto-linkedin.yml"
   schedule:
-    - cron: "17 * * * *"
+    # 09:00 Asia/Kolkata (03:30 UTC) every day.
+    - cron: "30 3 * * *"
   workflow_dispatch:
     inputs:
       pillar:
@@ -58,7 +55,7 @@ jobs:
           git config user.email "bot@durianworkspaces.in"
           git add data/posts.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore(content): hourly LinkedIn text post"
+            git commit -m "chore(content): daily LinkedIn content batch"
             # Rebase on the latest main before pushing to avoid losing concurrent updates.
             for attempt in 1 2 3; do
               git pull --rebase origin main
