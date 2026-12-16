@@ -10,7 +10,7 @@ const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
 const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image-preview"];
+const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image"];
 const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 3;
 
 const ALL_FIVE_PILLARS = [
@@ -171,15 +171,11 @@ function isStrictFinalArticleUrl(rawUrl) {
     if (/vertexaisearch\.cloud\.google\.com/i.test(parsed.hostname)) return false;
 
     const parts = parsed.pathname.split("/").filter(Boolean);
+    const lastPart = (parts[parts.length - 1] || "").toLowerCase();
+    if (parsed.search.length > 2 && /brand-name=|keywords=|node\\/\\d+|all=1/i.test(parsed.href)) return true;
     if (parts.length === 0) return false;
-
-    const lastPart = parts[parts.length - 1].toLowerCase();
     if (NON_FINAL_PATH_SLUGS.has(lastPart)) return false;
     if (IRRELEVANT_TOPIC_REGEX.test(parsed.pathname)) return false;
-
-    if (parsed.search.length > 2 && /brand-name=|keywords=|node\/\d+/i.test(parsed.href)) {
-      return true;
-    }
 
     const slugWords = lastPart.split("-").filter(Boolean);
     if (slugWords.length < 3) return false;
@@ -529,7 +525,7 @@ async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", featured
     `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
     isProductPost
       ? "Strict Rules: NO competitor brand names, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
-      : "Strict Rules: NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
+      : "Strict Rules: Include relevant commercial workplace furniture when it supports the editorial theme; no competitor brands, no embedded text, no letters, no numbers, no watermarks, no brand logos."
   ].join(" ");
 }
 
@@ -571,7 +567,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
       console.warn(`Image generation error (${model}): ${err.message}`);
     }
   }
-  return { imageUrl: "", imagePrompt: prompt };
+  throw new Error("Gemini image generation failed: all configured image models returned no image. Check API key, model access and quota.");
 }
 
 (async () => {
