@@ -472,7 +472,7 @@ async function checkPass3PillarFit(draft, pillar) {
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
-  return res?.parsed || { passed: true, reason: "OK" };
+  return res?.parsed || { passed: false, reason: "AI audit unavailable or invalid JSON; fail closed." };
 }
 
 async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", featuredProduct = null) {
