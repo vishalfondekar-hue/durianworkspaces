@@ -60,12 +60,6 @@ const CERTIFICATION_SOURCES = [
     label: "GRIHA V 2019 (Indian green-building compliance and 30 / Innovation credit support — 10 verified listings)",
     exactUrl: "https://grihaindia.org/node/928?all=1"
   },
-  {
-    key: "cert-greenco-silver",
-    certBadge: "CII GreenCo Silver",
-    label: "CII GreenCo Silver Rating (facility-level environmental sustainability and resource efficiency)",
-    exactUrl: "https://ciigreenpro.com/ecolabelled-products/manufacturer"
-  }
 ];
 
 const BLOCKED_COMPETITORS = /\b(Steelcase|Herman Miller|MillerKnoll|Haworth|Knoll|Okamura|Kokuyo|Vitra|Godrej Interio|Featherlite|Wipro Furniture|AFC India|AFC Furniture Solutions|AFC|GroundLab)\b/gi;
