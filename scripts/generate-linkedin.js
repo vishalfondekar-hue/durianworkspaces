@@ -15,8 +15,8 @@ const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
 const TEXT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
-// Daily schedule target: two approved posts for each active pillar.
-const POSTS_PER_PILLAR = 2;
+// Daily schedule target: one approved post, rotating across active pillars.
+const POSTS_PER_PILLAR = 1;
 
 const ALL_FIVE_PILLARS = [
   "Product Spotlight",
