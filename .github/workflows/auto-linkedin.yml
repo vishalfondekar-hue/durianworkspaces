@@ -38,7 +38,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Generate Hourly LinkedIn Text Post
+      - name: Snapshot Existing Posts
+        run: cp data/posts.json /tmp/posts-before.json
+
+      - name: Generate Daily LinkedIn Text Posts
         env:
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -53,18 +56,44 @@ jobs:
         run: |
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
-          git add data/posts.json
-          if ! git diff --staged --quiet; then
+          cp data/posts.json /tmp/posts-generated.json
+
+          # Keep only posts created in this run; never rebase a stale copy of posts.json.
+          node <<'NODE'
+          const fs = require('fs');
+          const before = JSON.parse(fs.readFileSync('/tmp/posts-before.json', 'utf8'));
+          const generated = JSON.parse(fs.readFileSync('/tmp/posts-generated.json', 'utf8'));
+          const oldIds = new Set(before.map(post => post.id));
+          const additions = generated.filter(post => !oldIds.has(post.id));
+          fs.writeFileSync('/tmp/posts-additions.json', JSON.stringify(additions));
+          console.log(`New approved posts from this run: ${additions.length}`);
+          NODE
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+
+            node <<'NODE'
+            const fs = require('fs');
+            const latest = JSON.parse(fs.readFileSync('data/posts.json', 'utf8'));
+            const additions = JSON.parse(fs.readFileSync('/tmp/posts-additions.json', 'utf8'));
+            const knownIds = new Set(latest.map(post => post.id));
+            const merged = [...additions.filter(post => !knownIds.has(post.id)), ...latest].slice(0, 150);
+            fs.writeFileSync('data/posts.json', JSON.stringify(merged, null, 2) + '\n');
+            console.log(`Merged ${merged.length - latest.length} new post(s) onto latest main.`);
+            NODE
+
+            git add data/posts.json
+            if git diff --staged --quiet; then
+              echo "No new posts to commit."
+              exit 0
+            fi
             git commit -m "chore(content): daily LinkedIn content batch"
-            # Rebase on the latest main before pushing to avoid losing concurrent updates.
-            for attempt in 1 2 3; do
-              git pull --rebase origin main
-              if git push origin HEAD:main; then
-                exit 0
-              fi
-              echo "Push attempt ${attempt} failed; retrying after refreshing main."
-              sleep $((attempt * 3))
-            done
-            echo "ERROR: Could not push generated post after three synchronized attempts."
-            exit 1
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} raced with another update; retrying from latest main."
+            sleep $((attempt * 3))
+          done
+          echo "ERROR: Could not push generated posts after three synchronized attempts."
+          exit 1
