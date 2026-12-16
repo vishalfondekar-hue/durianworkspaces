@@ -408,7 +408,8 @@ async function checkPass1Compliance(draft, pillar, sourceUrl, hasProducts, sourc
     return { passed: false, reason: "Product Spotlight requires spec-verified promoted products." };
   }
   const isApprovedRegistry = pillar === "Certifications" && CERTIFICATION_SOURCES.some(item => cleanUrl(item.exactUrl) === cleanUrl(sourceUrl));
-  if (!isApprovedRegistry && !isStrictFinalArticleUrl(sourceUrl)) {
+  const isVerifiedDurianCatalogue = pillar === "Product Spotlight" && hasProducts && /^https:\/\/www\.durian\.in\/?$/i.test(cleanUrl(sourceUrl));
+  if (!isApprovedRegistry && !isVerifiedDurianCatalogue && !isStrictFinalArticleUrl(sourceUrl)) {
     return { passed: false, reason: "Source URL (" + sourceUrl + ") is not an approved article/registry URL." };
   }
   if (BLOCKED_COMPETITORS.test(fullText)) {
@@ -672,28 +673,20 @@ async function generateArticleCreative(post, featuredProduct = null) {
             return scoreB - scoreA;
           })[0] || null;
 
-      let loadedArticle = null;
-      while (articleCursor < candidateArticlePool.length && !loadedArticle) {
-        const nextUrl = candidateArticlePool[articleCursor++];
-        if (addedPosts.some(p => p.sourceUrl === nextUrl)) continue;
-        loadedArticle = await readFullArticleFromUrl(nextUrl);
-      }
-
-      exactSourceUrl = loadedArticle?.url || "https://www.afcindia.in/blog/how-to-choose-the-right-ergonomic-office-chair-for-long-working-hours";
-      exactSourceTitle = `${featuredProduct.parentName} (${featuredProduct.categoryLevel2}) — ${loadedArticle?.title || "Commercial Seating & Lounge Specification"}`;
-      topicKey = `prod-${featuredProduct.id}`;
+      exactSourceUrl = "https://www.durian.in";
+      exactSourceTitle = "Durian Workspaces Verified Catalogue — " + featuredProduct.parentName + " (" + featuredProduct.categoryLevel2 + ")";
+      topicKey = "prod-" + featuredProduct.id;
       certBadge = featuredProduct.parentName;
-      topicLabel = `${featuredProduct.parentName} ${featuredProduct.categoryLevel2}`;
+      topicLabel = featuredProduct.parentName + " " + featuredProduct.categoryLevel2;
       articleBodyForExtraction = [
-        `Promoted Durian Workspaces Product: ${featuredProduct.parentName} (${featuredProduct.categoryLevel1} / ${featuredProduct.categoryLevel2}).`,
-        featuredProduct.material ? `Material: ${featuredProduct.material}.` : "",
-        featuredProduct.colour ? `Colour: ${featuredProduct.colour}.` : "",
-        Array.isArray(featuredProduct.features) && featuredProduct.features.length
-          ? `Catalogue Features: ${featuredProduct.features.join(", ")}.`
-          : "",
-        featuredProduct.dimensionsMm ? `Catalogue Dimensions: ${featuredProduct.dimensionsMm}.` : "",
-        loadedArticle?.content ? `Workplace Context: ${loadedArticle.content.slice(0, 2200)}` : ""
+        "Verified Durian Workspaces product: " + featuredProduct.parentName + ".",
+        "Category: " + featuredProduct.categoryLevel1 + " / " + featuredProduct.categoryLevel2 + ".",
+        featuredProduct.material ? "Catalogue material: " + featuredProduct.material + "." : "",
+        featuredProduct.colour ? "Catalogue colour: " + featuredProduct.colour + "." : "",
+        Array.isArray(featuredProduct.features) ? "Verified catalogue features: " + featuredProduct.features.join(", ") + "." : "",
+        featuredProduct.dimensionsMm ? "Catalogue dimensions: " + featuredProduct.dimensionsMm + "." : ""
       ].filter(Boolean).join(" ");
+
     } else if (pillar === "Certifications") {
       const recentKeys = combinedHistory.map(p => p.topicKey).filter(Boolean);
       const certItem = CERTIFICATION_SOURCES
@@ -753,9 +746,11 @@ async function generateArticleCreative(post, featuredProduct = null) {
       { useSearch: false, temperature: 0.35 }
     );
 
-    const extractedInsights = sanitizeBrandCopy(
-      insightRes?.text || `Practical, generalized workplace takeaways adapted from ${exactSourceTitle}.`
-    );
+    if (!insightRes?.text) {
+      console.warn(`Skipping [${pillar}]: research extraction failed; no fallback content will be invented.`);
+      continue;
+    }
+    const extractedInsights = sanitizeBrandCopy(insightRes.text);
     if (/NO_TRANSFERABLE_INSIGHT/i.test(extractedInsights)) {
       console.warn(`Skipping [${pillar}]: source contains no safe, transferable generic insight.`);
       continue;
