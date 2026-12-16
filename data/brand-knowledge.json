@@ -793,5 +793,13 @@
     "ISO 9001:2015, ISO 14001:2015, ISO 45001:2018, ISO 50001:2018, ISO 13485:2016, ISO 37001:2016 (NABCB)",
     "BIS 17631, BIS 17632, BIS 17633, BIS 17634, BIS 17635, BIS 17636",
     "SEFA 8M, SEFA 10, CDSCO, CE Mark, Sedex Membership, ZED Bronze, ZED Gold, India Design Mark, Indoor Advantage Gold"
-  ]
+  ],
+  "externalSourceUsagePolicy": {
+    "purpose": "Use external websites only as research inputs for generic, transferable workplace knowledge. They are not product, capability, certification, warranty, performance, or brand-claim evidence for Durian Workspaces.",
+    "allowed": "Broad workplace principles, general design considerations, neutral ergonomic concepts, commonly understood furniture categories, and non-proprietary industry observations, rewritten independently in original language.",
+    "prohibited": "Do not transfer or attribute a source company's identity, product/model/range names, branded terminology, proprietary features, unique mechanisms or technology, exact specifications/dimensions/materials/finishes/configurations, product-level performance or safety claims, certifications, warranties, pricing, manufacturing/installation claims, product availability, sales promises, or distinctive marketing language to Durian.",
+    "attributionRule": "Never use first-person Durian wording such as 'our', 'we offer', or 'our workstations' for an externally sourced capability unless that exact Durian product/capability is independently supported by verified brand knowledge or a promoted product with uploaded catalogue specifications.",
+    "fallback": "If no useful generic insight remains after removing proprietary source details, skip the post rather than forcing a Durian-branded claim.",
+    "sourceExample": "When a competitor page describes a named height-adjustable desk and its product-specific controller, cable management, anti-collision feature, finishes, dimensions, or warranty, those details remain source-owned. A general observation that movement and posture variation can matter in workplace design may be reframed as an independent educational insight, without claiming Durian sells that desk or has those features."
+  }
 }
