@@ -358,67 +358,68 @@ function isTooSimilar(candidateHeading, existingPosts) {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
+  // Bounded fallback: one request per model/key pair. The previous nested retry
+  // loop could make up to 24 requests for a single prompt before giving up.
   const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
-  for (const model of TEXT_MODELS) {
+  for (let modelIndex = 0; modelIndex < TEXT_MODELS.length; modelIndex++) {
+    const model = TEXT_MODELS[modelIndex];
     for (let keyIndex = 0; keyIndex < GEMINI_KEYS.length; keyIndex++) {
       const apiKey = GEMINI_KEYS[keyIndex];
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const payload = {
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature,
-              ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
-            }
-          };
-          if (useSearch) payload.tools = [{ google_search: {} }];
-
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-
-          if (!res.ok) {
-            const errBody = await res.text();
-            const quotaError = res.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(errBody);
-            console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} returned ${res.status} (attempt ${attempt}/2): ${errBody.slice(0, 180)}`);
-            // Quota is project/key specific: move immediately to the next independent project.
-            if (quotaError) break;
-            if (retryableStatuses.has(res.status) && attempt < 2) {
-              await sleep(1200 * attempt);
-              continue;
-            }
-            break;
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature,
+            ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
           }
+        };
+        if (useSearch) payload.tools = [{ google_search: {} }];
 
-          const data = await res.json();
-          const responseText = data?.candidates?.[0]?.content?.parts
-            ?.map(p => p.text || "")
-            .join("\\n")
-            .trim();
-          if (!responseText) {
-            console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned no text content.`);
-            break;
-          }
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(20000)
+        });
 
-          let parsed = null;
-          if (schema) {
-            try {
-              parsed = safeJsonParse(responseText);
-            } catch (err) {
-              console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned invalid structured JSON: ${err.message}`);
-              break;
-            }
-            if (!parsed) break;
-          }
-          if (keyIndex > 0) console.log(`Gemini fallback key ${keyIndex + 1} succeeded with model ${model}.`);
-          return { parsed, text: responseText };
-        } catch (err) {
-          console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} error (attempt ${attempt}/2): ${err.message}`);
-          if (attempt < 2) await sleep(1200 * attempt);
+        if (!res.ok) {
+          const errBody = await res.text();
+          const quotaError = res.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(errBody);
+          console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} returned ${res.status}: ${errBody.slice(0, 180)}`);
+          if (!retryableStatuses.has(res.status)) continue;
+          // A quota response moves to the next key; transient server errors move
+          // to the next model/key pair without a long serial sleep.
+          if (quotaError) continue;
+          continue;
         }
+
+        const data = await res.json();
+        const responseText = data?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || "")
+          .join("\\n")
+          .trim();
+        if (!responseText) {
+          console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned no text content.`);
+          continue;
+        }
+
+        let parsed = null;
+        if (schema) {
+          try {
+            parsed = safeJsonParse(responseText);
+          } catch (err) {
+            console.warn(`Model ${model}, Gemini key ${keyIndex + 1} returned invalid structured JSON: ${err.message}`);
+            continue;
+          }
+          if (!parsed) continue;
+        }
+        if (keyIndex > 0 || modelIndex > 0) {
+          console.log(`Gemini fallback key/model succeeded: key ${keyIndex + 1}, model ${model}.`);
+        }
+        return { parsed, text: responseText };
+      } catch (err) {
+        console.warn(`Model ${model}, Gemini key ${keyIndex + 1}/${GEMINI_KEYS.length} error: ${err.message}`);
       }
     }
   }
@@ -764,27 +765,23 @@ async function checkPass3PillarFit(draft, pillar) {
         creativeSubtext: sanitizeBrandCopy(draftRaw.creativeSubtext || draftRaw.body.split("\n")[0])
       };
 
-      const c1 = await checkPass1Compliance(
-        candidate, pillar, exactSourceUrl, Boolean(featuredProduct),
-        exactSourceTitle, articleBodyForExtraction, extractedInsights, knowledge
-      );
-      if (!c1.passed) {
-        feedbackNotes = `Check 1 failed: ${c1.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 1: ${c1.reason}`);
-        continue;
-      }
-
-      const c2 = await checkPass2FocusAndOriginality(candidate, topicLabel, combinedHistory);
-      if (!c2.passed) {
-        feedbackNotes = `Check 2 failed: ${c2.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 2: ${c2.reason}`);
-        continue;
-      }
-
-      const c3 = await checkPass3PillarFit(candidate, pillar);
-      if (!c3.passed) {
-        feedbackNotes = `Check 3 failed: ${c3.reason}`;
-        console.warn(`Attempt ${attempt} [${pillar}] failed Check 3: ${c3.reason}`);
+      // Run the three independent editorial audits together to reduce wall-clock time.
+      const [c1, c2, c3] = await Promise.all([
+        checkPass1Compliance(
+          candidate, pillar, exactSourceUrl, Boolean(featuredProduct),
+          exactSourceTitle, articleBodyForExtraction, extractedInsights, knowledge
+        ),
+        checkPass2FocusAndOriginality(candidate, topicLabel, combinedHistory),
+        checkPass3PillarFit(candidate, pillar)
+      ]);
+      const failedChecks = [
+        !c1.passed ? `Check 1 failed: ${c1.reason}` : "",
+        !c2.passed ? `Check 2 failed: ${c2.reason}` : "",
+        !c3.passed ? `Check 3 failed: ${c3.reason}` : ""
+      ].filter(Boolean);
+      if (failedChecks.length) {
+        feedbackNotes = failedChecks.join("; ");
+        console.warn(`Attempt ${attempt} [${pillar}] failed editorial gate(s): ${feedbackNotes}`);
         continue;
       }
 
