@@ -247,6 +247,8 @@ async function crawlWorkspaceArticles(knowledge) {
 
   for (const rawRef of refs) {
     const ref = cleanUrl(rawRef);
+    // Certification registries are handled by the Certifications pillar, never as article candidates.
+    if (CERTIFICATION_SOURCES.some(item => cleanUrl(item.exactUrl) === ref)) continue;
     if (isStrictFinalArticleUrl(ref)) {
       discovered.add(ref);
       continue;
