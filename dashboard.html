@@ -1046,6 +1046,36 @@
       btn.textContent = "Render AI Image";
     });
 
+    document.getElementById("saveAiCreativeBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("aiRenderStatus");
+      const btn = document.getElementById("saveAiCreativeBtn");
+      const repo = localStorage.getItem("dw_gh_repo") || "";
+      const token = localStorage.getItem("dw_gh_pat") || "";
+      if (!activeCreativePost || !currentRenderedDataUrl) { statusEl.textContent = "Render an image before saving."; return; }
+      if (!repo || !token) { statusEl.textContent = "Open GitHub Setup and save your repository and token first."; return; }
+      btn.disabled = true; btn.textContent = "Saving...";
+      try {
+        const parts = repo.split("/"); const owner = parts[0]; const name = parts[1];
+        if (!owner || !name) throw new Error("Repository must be owner/repository.");
+        const blob = await (await fetch(currentRenderedDataUrl)).blob();
+        const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1]); reader.onerror = reject; reader.readAsDataURL(blob); });
+        const safeId = String(activeCreativePost.id || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "-");
+        const assetPath = "assets/creatives/" + safeId + "-studio.png";
+        const headers = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
+        const uploadUrl = "https://api.github.com/repos/" + owner + "/" + name + "/contents/" + assetPath;
+        const upload = await fetch(uploadUrl, { method: "PUT", headers, body: JSON.stringify({ message: "feat(creative): save studio image for " + safeId, content: base64 }) });
+        const uploadData = await upload.json(); if (!upload.ok) throw new Error(uploadData.message || "Image upload failed (" + upload.status + ").");
+        const postsUrl = "https://api.github.com/repos/" + owner + "/" + name + "/contents/data/posts.json";
+        const read = await fetch(postsUrl, { headers }); const file = await read.json(); if (!read.ok) throw new Error(file.message || "Could not read posts.json.");
+        const decoded = decodeURIComponent(escape(atob(file.content.replace(/\\s/g, "")))); const posts = JSON.parse(decoded);
+        const post = posts.find(p => p.id === activeCreativePost.id); if (!post) throw new Error("Post not found in posts.json; image uploaded but not linked.");
+        post.imageUrl = "/" + assetPath; post.imagePrompt = document.getElementById("studioPromptInput").value.trim();
+        const update = await fetch(postsUrl, { method: "PUT", headers, body: JSON.stringify({ message: "feat(creative): link studio image to " + safeId, content: btoa(unescape(encodeURIComponent(JSON.stringify(posts, null, 2)))), sha: file.sha }) });
+        const updated = await update.json(); if (!update.ok) throw new Error(updated.message || "Could not update posts.json.");
+        activeCreativePost.imageUrl = "/" + assetPath; statusEl.textContent = "Creative saved to assets/creatives and linked to this post."; btn.textContent = "Saved to Library";
+      } catch (err) { statusEl.style.color = "#c8102e"; statusEl.textContent = "Save failed: " + err.message; btn.textContent = "Retry Save"; }
+      finally { btn.disabled = false; }
+    });
     function renderResearchTab(q) {
       const grid = document.getElementById("postsGrid");
       const seenUrls = new Set();
