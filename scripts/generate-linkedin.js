@@ -3,15 +3,14 @@ const path = require("path");
 
 const POSTS_PATH = "data/posts.json";
 const KNOWLEDGE_PATH = "data/brand-knowledge.json";
-const CREATIVES_DIR = "assets/creatives";
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 const TARGET_PILLAR = String(process.env.TARGET_PILLAR || "").trim();
 const CUSTOM_URL = String(process.env.CUSTOM_URL || "").trim();
 const TOPIC_HINT = String(process.env.TOPIC_HINT || "").trim();
 
-const TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
-const IMAGE_MODELS = ["gemini-2.5-flash-image", "gemini-3-pro-image"];
-const POSTS_PER_RUN = TARGET_PILLAR ? 1 : 5;
+const TEXT_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
+// Keep hourly API load predictable: one approved text post per run.
+const POSTS_PER_RUN = 1;
 
 const ALL_FIVE_PILLARS = [
   "Product Spotlight",
@@ -350,46 +349,64 @@ function isTooSimilar(candidateHeading, existingPosts) {
   return false;
 }
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 async function callGemini(prompt, { useSearch = false, schema = null, temperature = 0.65 } = {}) {
+  const retryableStatuses = new Set([408, 429, 500, 502, 503, 504]);
   for (const model of TEXT_MODELS) {
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-      const payload = {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature,
-          ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature,
+            ...(schema ? { responseMimeType: "application/json", responseSchema: schema } : {})
+          }
+        };
+        if (useSearch) payload.tools = [{ google_search: {} }];
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text();
+          console.warn(`Model ${model} returned ${res.status} (attempt ${attempt}/2): ${errBody.slice(0, 180)}`);
+          if (retryableStatuses.has(res.status) && attempt < 2) {
+            await sleep(1200 * attempt);
+            continue;
+          }
+          break;
         }
-      };
-      if (useSearch) {
-        payload.tools = [{ google_search: {} }];
+
+        const data = await res.json();
+        const responseText = data?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || "")
+          .join("\n")
+          .trim();
+        if (!responseText) {
+          console.warn(`Model ${model} returned no text content.`);
+          break;
+        }
+
+        let parsed = null;
+        if (schema) {
+          try {
+            parsed = safeJsonParse(responseText);
+          } catch (err) {
+            console.warn(`Model ${model} returned invalid structured JSON: ${err.message}`);
+            break;
+          }
+          if (!parsed) break;
+        }
+        return { parsed, text: responseText };
+      } catch (err) {
+        console.warn(`Model ${model} error (attempt ${attempt}/2): ${err.message}`);
+        if (attempt < 2) await sleep(1200 * attempt);
       }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        const errBody = await res.text();
-        console.warn(`Model ${model} returned ${res.status}: ${errBody.slice(0, 180)}`);
-        continue;
-      }
-
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts
-        ?.map(p => p.text || "")
-        .join("\n")
-        .trim();
-      if (!text) continue;
-
-      return {
-        parsed: schema ? safeJsonParse(text) : null,
-        text
-      };
-    } catch (err) {
-      console.warn(`Model ${model} error: ${err.message}`);
     }
   }
   return null;
@@ -460,130 +477,35 @@ async function checkPass2FocusAndOriginality(draft, topicLabel, existingPosts) {
   return res?.parsed || { passed: false, reason: "AI audit unavailable or invalid JSON; fail closed." };
 }
 
+function ensureClosingQuestion(body, pillar) {
+  const text = String(body || "").trim();
+  if (/\?["'”’)]?\s*$/.test(text)) return text;
+  const questions = {
+    "Product Spotlight": "What would the right product change about your team's workday?",
+    "Certifications": "How does verified quality shape the workplace you want to create?",
+    "Sustainability": "What role should sustainability play in your next workplace decision?",
+    "Thought Leadership": "Is your workplace designed around how people actually work?",
+    "Legacy": "What should a lasting workplace experience make possible next?"
+  };
+  return text + "\n\n" + (questions[pillar] || "How well does your workplace support the way your people work?");
+}
+
 async function checkPass3PillarFit(draft, pillar) {
   if (draft.body.length < 320 || draft.body.length > 1150) {
     return { passed: false, reason: `Body length (${draft.body.length} chars) must stay concise (320-1150 chars).` };
   }
+  if (!/\?["'”’)]?\s*$/.test(draft.body.trim())) {
+    return { passed: false, reason: "Post must end with a sharp closing question." };
+  }
   const res = await callGemini(
     [
       "CHECK 3 OF 3 (Pillar Fit & Rhythm Gate): Verify the post belongs under pillar:",
-      `"${pillar}" and uses short 1-2 sentence paragraphs with a sharp closing question.`,
+      `"${pillar}" and uses short 1-2 sentence paragraphs with a sharp closing question at the end.`,
       JSON.stringify(draft)
     ].join("\n\n"),
     { schema: CHECK_RESPONSE_SCHEMA, temperature: 0.1 }
   );
   return res?.parsed || { passed: false, reason: "AI audit unavailable or invalid JSON; fail closed." };
-}
-
-async function buildArticleArchitecturalPrompt(post, bgHex = "#E9E9EB", featuredProduct = null) {
-  const isProductPost = post.pillar === "Product Spotlight" && Boolean(featuredProduct);
-
-  const productSpecSummary = featuredProduct
-    ? [
-        `Durian Workspaces Parent Line: ${featuredProduct.parentName}`,
-        `Category: ${featuredProduct.categoryLevel1} — ${featuredProduct.categoryLevel2}`,
-        featuredProduct.material ? `Material: ${featuredProduct.material}` : "",
-        featuredProduct.colour ? `Colour: ${featuredProduct.colour}` : "",
-        Array.isArray(featuredProduct.features) && featuredProduct.features.length
-          ? `Verified Features: ${featuredProduct.features.join(", ")}`
-          : ""
-      ].filter(Boolean).join(" | ")
-    : "";
-
-  const plannerPrompt = [
-    "You are an architectural art director for Durian Workspaces, a minimal luxury commercial office brand in India.",
-    isProductPost
-      ? [
-          "Describe ONE clean studio photograph featuring ONLY this verified Durian Workspaces product line from the official catalogue:",
-          productSpecSummary,
-          `Editorial Context: "${post.heading}" — ${post.creativeSubtext || ""}`,
-          "Output ONLY a concise 2-sentence description of the product form, finish, and studio placement (no text, no badges, no watermarks)."
-        ].join("\n")
-      : [
-          "Translate this specific article's core workplace theme into ONE concrete, pure architectural spatial scene.",
-          `Pillar: "${post.pillar}"`,
-          `Article Title: "${post.sourceTitle || post.heading}"`,
-          `Post Headline: "${post.heading}"`,
-          `Article Insights: "${post.extractedInsights || post.body}"`,
-          "STRICT PHASE-1 NO-PRODUCT RULE:",
-          "- ABSOLUTELY NO furniture products, NO chairs, NO desks, NO tables, NO sofas, NO pods, NO workstations.",
-          "- Describe ONLY pure architectural geometry, permanent building materials (travertine, matte architectural plaster, warm FSC oak louvers, acoustic wall baffles, recessed linear light channels, stepped stone terracing), and directional daylight.",
-          "- Make the architectural scene directly reflect the specific article topic.",
-          "Output ONLY a concise 2-sentence description of the architectural materials, spatial volume, and light (no intro, no furniture, no text/logo instructions)."
-        ].join("\n")
-  ].join("\n\n");
-
-  const planRes = await callGemini(plannerPrompt, { useSearch: false, temperature: 0.5 });
-  const spatialConcept = sanitizeBrandCopy(
-    planRes?.text ||
-      (isProductPost
-        ? `Minimalist studio view of the ${featuredProduct.parentName} ${featuredProduct.categoryLevel2.toLowerCase()} in clean architectural lighting.`
-        : "Sculptural matte light-grey architectural wall planes with recessed linear daylight channels and warm natural oak louvers.")
-  );
-
-  return [
-    "Minimal luxury commercial architectural and studio photography in a 1:1 square layout.",
-    `Subject (positioned seamlessly on the right half of the frame without any boxed border): ${spatialConcept}`,
-    `Strict Unified Studio Tonality: seamless flat studio light-grey architectural wall and matte floor (${bgHex}), soft upper-left directional studio lighting casting delicate realistic shadow lines, clean uninterrupted flat studio light-grey (${bgHex}) negative space on the left half for editorial typography.`,
-    isProductPost
-      ? "Strict Rules: NO competitor brand names, NO embedded text, NO letters, NO numbers, NO watermarks, NO brand logos."
-      : "Strict Rules: Include relevant commercial workplace furniture when it supports the editorial theme; no competitor brands, no embedded text, no letters, no numbers, no watermarks, no brand logos."
-  ].join(" ");
-}
-
-async function generateArticleCreative(post, featuredProduct = null) {
-  // Image generation is paused independently of text generation to avoid repeated
-  // Gemini image API calls while the configured project has no Free Tier image quota.
-  // Keep the creative prompt empty until an image provider is deliberately re-enabled.
-  if (process.env.ENABLE_GEMINI_IMAGE_GENERATION !== "true") {
-    console.log("Image generation is paused; saving approved text posts without image API calls.");
-    return { imageUrl: "", imagePrompt: "", creativeStatus: "image-generation-paused" };
-  }
-
-  fs.mkdirSync(CREATIVES_DIR, { recursive: true });
-  const prompt = await buildArticleArchitecturalPrompt(post, "#E9E9EB", featuredProduct);
-
-  // Do not fabricate a Durian SKU image from text-only specs. Wait for the approved product photo.
-  if (post.pillar === "Product Spotlight") {
-    return { imageUrl: "", imagePrompt: prompt, creativeStatus: "awaiting-approved-product-photo" };
-  }
-
-  for (const model of IMAGE_MODELS) {
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseModalities: ["IMAGE"],
-            imageConfig: { aspectRatio: "1:1" }
-          }
-        })
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        console.warn(`Image model ${model} returned ${res.status}: ${errText.slice(0, 160)}`);
-        continue;
-      }
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find(p => p.inlineData?.data);
-      if (!imgPart) continue;
-
-      const fileName = `${post.id}.png`;
-      fs.writeFileSync(path.join(CREATIVES_DIR, fileName), Buffer.from(imgPart.inlineData.data, "base64"));
-      return {
-        imageUrl: `/${CREATIVES_DIR}/${fileName}`,
-        imagePrompt: prompt
-      };
-    } catch (err) {
-      console.warn(`Image generation error (${model}): ${err.message}`);
-    }
-  }
-  console.warn("Creative generation unavailable (likely image quota/access). Saving the approved text post without an image so content generation is not blocked.");
-  return { imageUrl: "", imagePrompt: prompt, creativeStatus: "image-generation-unavailable" };
 }
 
 (async () => {
@@ -742,8 +664,8 @@ async function generateArticleCreative(post, featuredProduct = null) {
         pillar === "Product Spotlight"
           ? "For Product Spotlight, use ONLY the supplied verified Durian catalogue facts. Preserve the exact product line, category and listed attributes. Do not add unlisted features, dimensions, materials, finishes or performance claims."
           : pillar === "Certifications"
-            ? "For Certifications, use ONLY the exact credential and verified registry facts supplied in the brand knowledge. Do not infer additional certifications or broaden the scope."
-            : "For non-product editorial pillars, extract only generic, transferable workplace knowledge from independent research. Never treat a third-party company claim as a Durian capability.",
+            ? "For Certifications, use the exact credential, verified listing count, registry evidence and business meaning supplied in Durian brand knowledge. These are Durian-verified facts and must be the subject of the post; do not replace them with generic workplace advice or invent additional credentials."
+            : "For non-product, non-certification editorial pillars, extract only generic, transferable workplace knowledge from independent research. Never treat a third-party company claim as a Durian capability.",
         "Apply a strict SOURCE-TO-BRAND FIREWALL before writing:",
         "- KEEP only general industry knowledge, broad workplace principles, neutral design considerations, and commonly understood category-level concepts that are not exclusive to the source company.",
         "- DISCARD the source company's identity, product/model/range names, branded terminology, proprietary features, distinctive mechanisms/technology, unique configurations, exact dimensions/specifications/materials/finishes, product-level performance or safety claims, warranties, prices, certifications, manufacturing/installation claims, and sales promises.",
@@ -816,7 +738,7 @@ async function generateArticleCreative(post, featuredProduct = null) {
       const candidate = {
         pillar,
         heading: sanitizeBrandCopy(draftRaw.heading),
-        body: sanitizeBrandCopy(draftRaw.body),
+        body: ensureClosingQuestion(sanitizeBrandCopy(draftRaw.body), pillar),
         hashtags: formatHashtags(sanitizeBrandCopy(draftRaw.hashtags)),
         creativeHeroHeadline: sanitizeBrandCopy(draftRaw.creativeHeroHeadline || draftRaw.heading),
         creativeBadgeTitle: sanitizeBrandCopy(draftRaw.creativeBadgeTitle || certBadge),
@@ -863,10 +785,9 @@ async function generateArticleCreative(post, featuredProduct = null) {
       };
       approvedPost.seoGeo = computeSeoGeoScore(approvedPost);
 
-      console.log(`Rendering 1:1 studio creative for [${pillar}]...`);
-      const creativeAsset = await generateArticleCreative(approvedPost, featuredProduct);
-      approvedPost.imageUrl = creativeAsset.imageUrl;
-      approvedPost.imagePrompt = creativeAsset.imagePrompt;
+      // Scheduled content generation is text-only; no image API requests are made.
+      approvedPost.imageUrl = "";
+      approvedPost.imagePrompt = "";
       break;
     }
 
@@ -879,8 +800,8 @@ async function generateArticleCreative(post, featuredProduct = null) {
   }
 
   if (addedPosts.length === 0) {
-    console.error("ERROR: No posts passed all 3 checks in this run.");
-    process.exit(1);
+    console.log("No new post met the source and editorial gates in this run. Existing approved posts are preserved.");
+    process.exit(0);
   }
 
   const finalPosts = [...addedPosts, ...cleanExisting].slice(0, 150);
