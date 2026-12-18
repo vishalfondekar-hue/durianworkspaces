@@ -6,7 +6,6 @@ concurrency:
 
 on:
   schedule:
-    # 09:00 Asia/Kolkata (03:30 UTC) every day.
     - cron: "30 3 * * *"
   workflow_dispatch:
     inputs:
@@ -19,7 +18,7 @@ on:
         required: false
         default: ""
       topic_hint:
-        description: "Optional angle or topic phrase (e.g., 40 years of legacy)"
+        description: "Optional angle or topic phrase"
         required: false
         default: ""
 
@@ -29,9 +28,12 @@ permissions:
 jobs:
   generate-posts:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -53,47 +55,38 @@ jobs:
         run: node scripts/generate-linkedin.js
 
       - name: Commit & Push Approved Text Posts
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name "Durian Workspaces Content Bot"
           git config user.email "bot@durianworkspaces.in"
           cp data/posts.json /tmp/posts-generated.json
 
-          # Keep only posts created in this run; never rebase a stale copy of posts.json.
-          node <<'NODE'
-          const fs = require('fs');
-          const before = JSON.parse(fs.readFileSync('/tmp/posts-before.json', 'utf8'));
-          const generated = JSON.parse(fs.readFileSync('/tmp/posts-generated.json', 'utf8'));
-          const oldIds = new Set(before.map(post => post.id));
-          const additions = generated.filter(post => !oldIds.has(post.id));
-          fs.writeFileSync('/tmp/posts-additions.json', JSON.stringify(additions));
-          console.log(`New approved posts from this run: ${additions.length}`);
-          NODE
+          # Identify only posts created by this run before syncing with main.
+          node -e 'const fs=require("fs"); const before=JSON.parse(fs.readFileSync("/tmp/posts-before.json","utf8")); const generated=JSON.parse(fs.readFileSync("/tmp/posts-generated.json","utf8")); const ids=new Set(before.map(p=>p.id)); const additions=generated.filter(p=>!ids.has(p.id)); fs.writeFileSync("/tmp/posts-additions.json",JSON.stringify(additions)); console.log("New approved posts from this run: "+additions.length);'
 
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
 
-            node <<'NODE'
-            const fs = require('fs');
-            const latest = JSON.parse(fs.readFileSync('data/posts.json', 'utf8'));
-            const additions = JSON.parse(fs.readFileSync('/tmp/posts-additions.json', 'utf8'));
-            const knownIds = new Set(latest.map(post => post.id));
-            const merged = [...additions.filter(post => !knownIds.has(post.id)), ...latest].slice(0, 150);
-            fs.writeFileSync('data/posts.json', JSON.stringify(merged, null, 2) + '\n');
-            console.log(`Merged ${merged.length - latest.length} new post(s) onto latest main.`);
-            NODE
+            # Merge this run's additions into the latest posts file, without a heredoc.
+            node -e 'const fs=require("fs"); const latest=JSON.parse(fs.readFileSync("data/posts.json","utf8")); const additions=JSON.parse(fs.readFileSync("/tmp/posts-additions.json","utf8")); const ids=new Set(latest.map(p=>p.id)); const fresh=additions.filter(p=>!ids.has(p.id)); const merged=[...fresh,...latest].slice(0,150); fs.writeFileSync("data/posts.json",JSON.stringify(merged,null,2)+"\n"); console.log("Merged "+fresh.length+" new post(s) onto latest main.");'
 
             git add data/posts.json
-            if git diff --staged --quiet; then
+            if git diff --cached --quiet; then
               echo "No new posts to commit."
               exit 0
             fi
+
             git commit -m "chore(content): daily LinkedIn content batch"
             if git push origin HEAD:main; then
+              echo "Approved posts committed successfully."
               exit 0
             fi
-            echo "Push attempt ${attempt} raced with another update; retrying from latest main."
-            sleep $((attempt * 3))
+
+            echo "Push attempt ${attempt} raced with another update; retrying."
+            sleep "${attempt}"
           done
+
           echo "ERROR: Could not push generated posts after three synchronized attempts."
           exit 1
