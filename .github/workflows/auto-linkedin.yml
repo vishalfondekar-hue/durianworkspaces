@@ -5,6 +5,10 @@ concurrency:
   cancel-in-progress: false
 
 on:
+  push:
+    paths:
+      - ".github/workflows/auto-linkedin.yml"
+      - "scripts/**"
   schedule:
     - cron: "30 3 * * *"
   workflow_dispatch:
